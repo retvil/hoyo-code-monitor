@@ -1,4 +1,4 @@
-"""Writable app data directory resolution for source and frozen (PyInstaller) modes.
+r"""Writable app data directory resolution for source and frozen (PyInstaller) modes.
 
 Frozen exe: %LOCALAPPDATA%\HoYo Code Monitor (install dir may be read-only,
 e.g. Program Files). Source mode: current working directory (repo root) —
