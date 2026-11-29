@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.1] — 2026-11-23 — release
+
+### Fixed
+
+- **Redemption error messages were silently swallowed** — the web single-code
+  redeem endpoint (`POST /codes/{code}/redeem`) returned a hardcoded
+  `"error found"` string for every failed redemption instead of the actual
+  API message. Now surfaces the real reason: expired code (`-2001`), already
+  claimed (`-2017/-2018`), invalid (`-2003`), missing cookies, etc.
+
 ## [1.6.0] — 2026-11-20 — release
 
 ### Added
