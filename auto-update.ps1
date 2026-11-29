@@ -10,7 +10,7 @@
 #
 # Parameters:
 #   -SkipSignature   Skip PGP signature verification (SHA-256 check still runs)
-#   -LogDir <path>   Override the log directory (default: %LOCALAPPDATA%\HoYoCodeMonitor\logs)
+#   -LogDir <path>   Override the log directory (default: %LOCALAPPDATA%\HoYo Code Monitor\logs)
 #
 # Scheduled task (run every day at 03:00):
 #   schtasks /create /tn "HoYoCodeMonitorUpdate" /sc daily /st 03:00 ^
@@ -39,7 +39,7 @@ $ApiBase  = "https://api.github.com/repos/$Repo"
 # Logging
 # ---------------------------------------------------------------------------
 if (-not $LogDir) {
-    $LogDir = Join-Path $env:LOCALAPPDATA "HoYoCodeMonitor\logs"
+    $LogDir = Join-Path $env:LOCALAPPDATA "HoYo Code Monitor\logs"
 }
 if (-not (Test-Path $LogDir)) {
     New-Item -Path $LogDir -ItemType Directory -Force | Out-Null

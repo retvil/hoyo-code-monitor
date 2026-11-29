@@ -11,7 +11,7 @@
 
 ; CI injects the real version; fall back to the last known release.
 #ifndef MyAppVersion
-  #define MyAppVersion "1.6.1"
+  #define MyAppVersion "1.6.2"
 #endif
 
 [Setup]
@@ -67,9 +67,8 @@ Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "tray"; IconFilename: "{app}\assets\icon.ico"; Tasks: desktopicon
 
 [Registry]
-; Autostart on login (mirrors NSIS SEC_AUTOSTART; value name is "HoYoCodeMonitor"
-; to stay compatible with src/autostart.py which reads the same key).
-Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "HoYoCodeMonitor"; ValueData: """{app}\{#MyAppExeName}"" tray"; Tasks: autostart
+; Autostart on login (value name matches src/autostart.py APP_NAME).
+Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "HoYo Code Monitor"; ValueData: """{app}\{#MyAppExeName}"" tray"; Tasks: autostart
 
 ; Record the install location in HKCU\Software\HoYo Code Monitor so the
 ; NSIS-style InstallDirRegKey lookup keeps working for upgrades/reinstalls.

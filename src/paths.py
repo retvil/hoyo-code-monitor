@@ -1,6 +1,6 @@
 """Writable app data directory resolution for source and frozen (PyInstaller) modes.
 
-Frozen exe: %LOCALAPPDATA%\\HoYoCodeMonitor (install dir may be read-only,
+Frozen exe: %LOCALAPPDATA%\HoYo Code Monitor (install dir may be read-only,
 e.g. Program Files). Source mode: current working directory (repo root) —
 behavior unchanged for dev and tests. Override with HCM_DATA_DIR env var.
 """
@@ -11,7 +11,7 @@ import os
 import sys
 from pathlib import Path
 
-APP_DIR_NAME = "HoYoCodeMonitor"
+APP_DIR_NAME = "HoYo Code Monitor"
 
 
 def app_data_dir() -> Path:

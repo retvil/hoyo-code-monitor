@@ -14,7 +14,7 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-APP_NAME = "HoYoCodeMonitor"
+APP_NAME = "HoYo Code Monitor"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 
