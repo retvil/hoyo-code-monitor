@@ -273,31 +273,38 @@ class Redeemer:
         success = retcode == 0
         reward = ""
 
-        if success and response_data:
-            # Extract reward description from data (shapes vary: dict/list)
-            reward = ""
-            if isinstance(response_data, dict):
-                reward = str(response_data.get("award") or response_data.get("name") or "")
-                if not reward:
+        if success:
+            if response_data:
+                # Extract reward description from data (shapes vary: dict/list)
+                if isinstance(response_data, dict):
+                    reward = str(
+                        response_data.get("award")
+                        or response_data.get("name")
+                        or response_data.get("reward")
+                        or ""
+                    )
+                    if not reward:
+                        parts = []
+                        for k, v in response_data.items():
+                            if isinstance(v, (int, float)) and k not in ("id",):
+                                parts.append(f"{k} x{v}")
+                            elif isinstance(v, str) and v:
+                                parts.append(v)
+                        reward = ", ".join(parts[:5])
+                elif isinstance(response_data, list):
                     parts = []
-                    for k, v in response_data.items():
-                        if isinstance(v, (int, float)) and k not in ("id",):
-                            parts.append(f"{k} x{v}")
-                        elif isinstance(v, str) and v:
-                            parts.append(v)
-                    reward = ", ".join(parts[:5])
-            elif isinstance(response_data, list):
-                parts = []
-                for item in response_data[:5]:
-                    if isinstance(item, dict):
-                        name = item.get("name", "")
-                        cnt = item.get("cnt", item.get("count", item.get("amount", "")))
-                        parts.append(f"{name} x{cnt}".strip() if name else str(item))
-                    else:
-                        parts.append(str(item))
-                reward = ", ".join(parts)
-            if not reward and response_data:
-                reward = message if message and message != "OK" else "Redeemed"
+                    for item in response_data[:5]:
+                        if isinstance(item, dict):
+                            name = item.get("name", "")
+                            cnt = item.get("cnt", item.get("count", item.get("amount", "")))
+                            parts.append(f"{name} x{cnt}".strip() if name else str(item))
+                        else:
+                            parts.append(str(item))
+                    reward = ", ".join(parts)
+            # No extractable reward detail (the HoYoLAB CDKey endpoint returns
+            # data=null on success). Use a clean marker instead of blank.
+            if not reward:
+                reward = "✓ Redeemed" if (message in ("OK", "ok", "")) else message
 
         if not success and retcode != 0:
             # Enrich opaque API messages ("error found") with the retcode

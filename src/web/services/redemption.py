@@ -97,6 +97,10 @@ class RedemptionService:
         # Preserve existing reward text when this account already claimed
         existing = self.storage.get_code(code, game=acc_game)
         new_reward = res.reward if res.success else (existing or {}).get("reward")
+        # Cosmetic: a claimed code with no reward detail (the HoYoLAB CDKey
+        # endpoint returns data=null) should display a clean marker, not blank.
+        if claimed and not new_reward:
+            new_reward = "✓"
 
         self.storage.update_code_redemption(
             code=code,
