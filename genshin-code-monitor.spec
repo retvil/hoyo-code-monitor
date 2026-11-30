@@ -27,10 +27,6 @@ a = Analysis(
     ],
     hiddenimports=[
         'src',
-        # Top-level packages are enough for PyInstaller to follow the imports —
-        # it walks the package and pulls in submodules automatically.
-        # (Only list submodules that PyInstaller's bytecode analysis misses,
-        # e.g. dynamically-imported or stdlib-optional pieces.)
         'cryptography',
         'keyring',
         'qrcode',
@@ -78,7 +74,7 @@ a = Analysis(
         'ipykernel',
         'jedi',
         'parso',
-        'prompt_toolkit',
+        'prompt_toolk',
         'pyreadline3',
         'wcwidth',
         'ast_serialize',
@@ -100,12 +96,14 @@ a = Analysis(
 
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
+# One-directory build: exe + _internal/ + templates/ live side-by-side.
+# This is what the Inno Setup installer expects (dist\hoyo-code-monitor\*).
+# A one-file EXE would embed templates into the exe and extract them to a
+# _MEIPASS temp dir that gets wiped after each run — templates would be
+# lost in the installed app.
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.zipfiles,
-    a.datas,
     [],
     name='hoyo-code-monitor',
     debug=False,
