@@ -491,6 +491,38 @@ class TestImportGameData:
         assert "This code has expired" in r.text
         assert "error found" not in r.text
 
+    def test_redeem_single_purges_dead_code_on_failure(
+        self, client: TestClient, temp_db: str
+    ) -> None:
+        """Failing a redemption with retcode -2001/-2003 auto-deletes the
+        unredeemed dead code so it is not re-added/re-tested on the next scan.
+        """
+        from src.redeemer import RedemptionResult
+
+        s = Storage(temp_db)
+        s.add_account("rb", "2", "os_usa")
+        s.set_account_redeem("rb", True)
+        s.store_account_cookies("rb", {"ltuid": "2", "ltoken": "y"})
+        s.add_code("DEAD2", "t1")
+        assert s.get_code("DEAD2") is not None
+
+        mock_redeemer = AsyncMock()
+        mock_redeemer.redeem_code = AsyncMock(
+            return_value=RedemptionResult(
+                success=False,
+                reward="",
+                message="code expired or invalid (retcode -2001, api: error found)",
+                raw_response={"retcode": -2001, "message": "error found"},
+            )
+        )
+        mock_redeemer.__aenter__ = AsyncMock(return_value=mock_redeemer)
+        mock_redeemer.__aexit__ = AsyncMock(return_value=None)
+        with patch("src.redeemer.Redeemer", return_value=mock_redeemer):
+            r = client.post("/codes/DEAD2/redeem", headers={"HX-Request": "true"})
+        assert r.status_code == 200
+        # The dead code should have been auto-purged.
+        assert s.get_code("DEAD2") is None
+
 
 class TestBrowserProfileCollision:
     """Regression C-2: per-account profile dirs must not collide."""

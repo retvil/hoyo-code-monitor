@@ -202,6 +202,22 @@ class Storage:
 
             if existing:
                 code_id = int(existing[0])
+                # Skip re-adding a code already proven dead by the API
+                # (expired / invalid, and never redeemed). The last failed
+                # attempt's retcode is recorded in redemption_log. This stops
+                # scans from re-adding and re-testing the same dead code.
+                log = conn.execute(
+                    "SELECT error_message FROM redemption_log WHERE code = ? "
+                    "ORDER BY id DESC LIMIT 1",
+                    (code,),
+                ).fetchone()
+                err = (log[0] or "") if log else ""
+                row = conn.execute("SELECT redeemed FROM codes WHERE id = ?", (code_id,)).fetchone()
+                redeemed = bool(row[0]) if row else False
+                if not redeemed and ("retcode -2001" in err or "retcode -2003" in err):
+                    raise sqlite3.IntegrityError(
+                        f"Code '{code}' is dead (expired/invalid); skipped"
+                    )
                 # Check if this source is already associated
                 existing_source = conn.execute(
                     "SELECT 1 FROM code_sources WHERE code_id = ? AND source = ?",

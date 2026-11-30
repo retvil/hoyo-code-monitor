@@ -112,6 +112,20 @@ class RedemptionService:
             error_message=None if claimed else res.message,
         )
 
+        # Auto-purge: if this code just failed as expired/invalid and was
+        # never redeemed, delete it so the next scan won't re-add/re-test it.
+        # retcode -2001 = code expired, -2003 = not found / not valid.
+        if not claimed and retcode in (-2001, -2003):
+            with contextlib.suppress(Exception):
+                removed = self.storage.cleanup_dead_codes()
+                if removed:
+                    logger.info(
+                        "Auto-purged %d dead code(s) after %s failed (retcode %s)",
+                        removed,
+                        code[:4] + "****",
+                        retcode,
+                    )
+
         if claimed:
             self.storage.set_account_cookie_state(acc_name, "ok")
             reward_text = res.reward or "claimed"
