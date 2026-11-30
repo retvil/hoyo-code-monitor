@@ -14,7 +14,7 @@ HoYoverse games regularly release time-limited promo codes — and they expire f
 
 1. The scheduler polls enabled sources, extracts codes (`[A-Z0-9]{8,14}`), stores new ones.
 2. For each account with auto-redeem ON: `GET webExchangeCdkey` with the account's cookies, a configurable gap between redemptions (default 8 s).
-3. Result recorded: `success` → Done + reward; `-2017/-2018` → already claimed (counts as Done); `-2001` expired, `-2003` invalid/CN-only.
+3. Result recorded: `success` → Done + reward; `-2017/-2018` → already claimed (counts as Done); `-2001` expired, `-2003` invalid/CN-only. Failures show the real API reason (e.g. `code expired (retcode -2001)`), and dead codes are auto-purged so they aren't re-tested.
 4. Daily HoYoLAB check-ins run on their own schedule (default 04:00 + jitter): `info → sign → home` per account × game, same cookies, results on the Check-ins page.
 5. If a check-in fails because the account cookies expired, the scheduler can **auto-refresh them headless** from the saved browser profile (opt-in toggle, per-account cooldown) — no manual re-login needed while the saved session is still valid.
 
@@ -34,6 +34,20 @@ The v1.6.0 audit fixed 45 issues across 4 severity levels. Key changes:
 | **Dashboard perf** | Stats path reduced from 20 SQL queries to 1 `GROUP BY`; redeemed codes list now ordered in SQL |
 
 All 45 fixes are covered by 30 new regression tests.
+
+## What's new in 1.6.x
+
+Redemption got more transparent and self-cleaning:
+
+- **Clear failure reasons** — when a code can't be redeemed, the UI shows the
+  real cause from the API instead of an opaque `error found`. E.g.
+  `code expired or invalid (retcode -2001)` or `already claimed (retcode -2017)`.
+- **Auto-purge of dead codes** — a code that fails as expired/invalid
+  (retcode `-2001`/`-2003`) and was never redeemed is removed automatically,
+  and scans no longer re-add it, so the same dead code isn't re-tested on
+  every refresh.
+- **Clean reward display** — a redeemed code with no reward detail shows a
+  `✓` marker instead of a blank cell.
 
 ## Features
 
@@ -112,17 +126,17 @@ hoyo-code-monitor-1.6.0-setup.exe /S /desktop=no /startup=no
 
 - **Control Panel** → Programs and Features → "HoYo Code Monitor" → Uninstall
 - **Silent**: `uninstall.exe /S` (created by the installer in the install dir)
-- Or delete the install folder and the registry key `HKCU\Software\HoYoCodeMonitor`
+- Or delete the install folder and the registry key `HKCU\Software\HoYo Code Monitor`
 
 ### Data locations (persist across uninstall/reinstall)
 
 | What | Location |
 |---|---|
-| SQLite database | `%LOCALAPPDATA%\HoYoCodeMonitor\monitor.db` |
-| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYoCodeMonitor\config.toml` |
+| SQLite database | `%LOCALAPPDATA%\HoYo Code Monitor\monitor.db` |
+| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYo Code Monitor\config.toml` |
 | Encrypted Fernet key | OS keyring (Windows Credential Manager) |
-| Logs | `%LOCALAPPDATA%\HoYoCodeMonitor\logs\` |
-| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYoCodeMonitor\browser-profile\` |
+| Logs | `%LOCALAPPDATA%\HoYo Code Monitor\logs\` |
+| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYo Code Monitor\browser-profile\` |
 
 Back up `data/` + `config.toml` before a major version upgrade.
 
@@ -137,7 +151,7 @@ The app checks for new releases on startup (configurable via `update_check_enabl
 `auto-update.ps1` downloads the latest installer, verifies the SHA-256
 checksum, optionally checks a PGP signature, stops running instances,
 installs silently, and restarts the app. All events are written to
-`%LOCALAPPDATA%\HoYoCodeMonitor\logs\auto-update.log`.
+`%LOCALAPPDATA%\HoYo Code Monitor\logs\auto-update.log`.
 
 ```powershell
 # One-off update (with PGP signature check if a .sig asset is published)
@@ -153,7 +167,7 @@ powershell -ExecutionPolicy Bypass -File auto-update.ps1 -LogDir "C:\Logs\hcm"
 | Parameter | Default | Description |
 |---|---|---|
 | `-SkipSignature` | off | Skip PGP signature verification |
-| `-LogDir <path>` | `%LOCALAPPDATA%\HoYoCodeMonitor\logs` | Where `auto-update.log` is written |
+| `-LogDir <path>` | `%LOCALAPPDATA%\HoYo Code Monitor\logs` | Where `auto-update.log` is written |
 
 **Release signing (maintainer):**
 
@@ -181,10 +195,10 @@ the SHA-256 is verified against it automatically.
 
 ```powershell
 # Tail the log from the terminal
-Get-Content "$env:LOCALAPPDATA\HoYoCodeMonitor\logs\auto-update.log" -Wait
+Get-Content "$env:LOCALAPPDATA\HoYo Code Monitor\logs\auto-update.log" -Wait
 
 # Search for errors
-Select-String -Path "$env:LOCALAPPDATA\HoYoCodeMonitor\logs\auto-update.log" -Pattern "ERROR"
+Select-String -Path "$env:LOCALAPPDATA\HoYo Code Monitor\logs\auto-update.log" -Pattern "ERROR"
 ```
 
 ### Scheduled auto-update (Windows Task Scheduler)
@@ -194,17 +208,17 @@ Run the script daily at 03:00 so the app self-updates without user interaction:
 ```powershell
 # Create the scheduled task (run as admin once)
 schtasks /create ^
-  /tn "HoYoCodeMonitorUpdate" ^
+  /tn "HoYo Code MonitorUpdate" ^
   /sc daily /st 03:00 ^
   /ru SYSTEM ^
   /tr "powershell -ExecutionPolicy Bypass -File \"C:\Scripts\auto-update.ps1\"" ^
   /f
 
 # Verify
-schtasks /query /tn "HoYoCodeMonitorUpdate"
+schtasks /query /tn "HoYo Code MonitorUpdate"
 
 # Remove
-schtasks /delete /tn "HoYoCodeMonitorUpdate" /f
+schtasks /delete /tn "HoYo Code MonitorUpdate" /f
 ```
 
 > The script is idempotent: if the installed version already matches the latest

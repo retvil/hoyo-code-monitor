@@ -36,6 +36,20 @@ L'audit v1.6.0 a corrigé 45 problèmes en 4 niveaux de criticité. Principaux c
 
 Les 45 corrections sont couvertes par 30 nouveaux tests de régression.
 
+## Nouveautés en 1.6.x
+
+La rédemption des codes est plus transparente et auto-organisée :
+
+- **Raisons d'échec claires** — lorsqu'un code ne peut pas être rédimé, l'UI
+  affiche la cause réelle de l'API plutôt qu'un `error found` obscur. Par ex.
+  `code expired or invalid (retcode -2001)` ou `already claimed (retcode -2017)`.
+- **Purge automatique des codes morts** — un code qui échoue comme expiré/
+  invalide (retcode `-2001`/`-2003`) et qui n'a jamais été rédimé est supprimé
+  automatiquement, et les scans ne le réajoutent plus, afin que le même code mort
+  ne soit pas retesté à chaque rafraîchissement.
+- **Affichage propre de la récompense** — un code rédimé sans détail de
+  récompense affiche un marqueur `✓` au lieu d'une cellule vide.
+
 ## Fonctionnalités
 
 - **Surveillance en arrière-plan** — vérifie les sources toutes les N minutes (configurable, 15 par défaut)

@@ -16,6 +16,20 @@ HoYoverse oyunları düzenli olarak süresi sınırlı promosyon kodları yayın
 4. Günlük HoYoLAB girişleri kendi programlarında çalışır (varsayılan 04:00 + sapma): hesap × oyun başına `info → sign → home`, aynı çerezlerle, sonuçlar Girişler sayfasında.
 5. Bir giriş süresi dolmuş çerezler yüzünden başarısız olursa, zamanlayıcı bunları kayıtlı tarayıcı profilinden **headless modda otomatik olarak yenileyebilir** (isteğe bağlı anahtar, hesap başına bekleme süresi) — kayıtlı oturum geçerli olduğu sürece manuel yeniden giriş gerekmez.
 
+## 1.6.x'te neler var
+
+Kod geçersiz kılma artık daha şeffaf ve kendini temizleyici:
+
+- **Net hata sebepleri** — bir kod kullanılamadığında, UI bulanık `error found`
+  yerine API'deki gerçek nedeni gösterir. Örn:
+  `code expired or invalid (retcode -2001)` ya da `already claimed (retcode -2017)`.
+- **Ölü kodların otomatik temizliği** — süresi dolmuş/geçersiz (retcode
+  `-2001`/`-2003`) olarak başarısız olan ve hiç kullanılmamış bir kod otomatik
+  silinir ve taramalar onu yeniden eklemeyecek, böylece aynı ölü kod her
+  yenilemede yeniden test edilmeyecek.
+- **Temiz ödül görünümü** — ödül detayı olmayan kullanılan bir kod, boş hücre
+  yerine `✓` işareti gösterir.
+
 ## Özellikler
 
 - **Arka plan izleme** — kaynakları her N dakikada bir kontrol eder (yapılandırılabilir, varsayılan 15)
@@ -93,17 +107,17 @@ hoyo-code-monitor-1.5.3-setup.exe /S /desktop=no /startup=no
 
 - **Denetim Masası** → Programlar ve Özellikler → "HoYo Code Monitor" → Kaldır
 - **Sessiz**: `uninstall.exe /S`
-- Veya yükleme klasörünü ve `HKCU\Software\HoYoCodeMonitor` kayıt defteri anahtarını silin
+- Veya yükleme klasörünü ve `HKCU\Software\HoYo Code Monitor` kayıt defteri anahtarını silin
 
 ### Veri konumları (kaldırma/yeniden yükleme arasında korunur)
 
 | Ne | Nerede |
 |---|---|
-| SQLite database | `%LOCALAPPDATA%\HoYoCodeMonitor\monitor.db` |
-| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYoCodeMonitor\config.toml` |
+| SQLite database | `%LOCALAPPDATA%\HoYo Code Monitor\monitor.db` |
+| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYo Code Monitor\config.toml` |
 | Encrypted Fernet key | OS keyring (Windows Credential Manager) |
-| Logs | `%LOCALAPPDATA%\HoYoCodeMonitor\logs\` |
-| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYoCodeMonitor\browser-profile\` |
+| Logs | `%LOCALAPPDATA%\HoYo Code Monitor\logs\` |
+| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYo Code Monitor\browser-profile\` |
 
 > Büyük sürüm yükseltmesinden önce `data/` + `config.toml` yedeğini alın.
 

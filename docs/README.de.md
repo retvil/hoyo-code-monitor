@@ -35,6 +35,21 @@ Das v1.6.0-Audit hat 45 Probleme in 4 Schweregraden behoben. Die wichtigsten Än
 
 Alle 45 Fixes sind von 30 neuen Regressionstests abgedeckt.
 
+## Neu in 1.6.x
+
+Die Code-Einlösung ist jetzt transparenter und räumt sich selbst auf:
+
+- **Klare Fehlergründe** — wenn ein Code nicht eingelöst werden kann, zeigt die
+  UI den tatsächlichen Grund aus der API statt des unklaren `error found`.
+  Z. B. `code expired or invalid (retcode -2001)` oder
+  `already claimed (retcode -2017)`.
+- **Automatisches Bereinigen toter Codes** — ein Code, der als abgelaufen/
+  ungültig (Retcode `-2001`/`-2003`) fehlschlägt und nie eingelöst wurde,
+  wird automatisch entfernt und von Scans nicht erneut hinzugefügt, damit derselbe
+  tote Code nicht bei jedem Aktualisieren erneut getestet wird.
+- **Sauberer Belohnungs-Display** — ein eingelöster Code ohne
+  Belohnungsdetails zeigt ein `✓`-Symbol statt einer leeren Zelle.
+
 ## Funktionen
 
 - **Hintergrundüberwachung** — prüft Quellen alle N Minuten (konfigurierbar, Standard 15)

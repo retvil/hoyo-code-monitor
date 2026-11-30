@@ -16,6 +16,20 @@ Los juegos de HoYoverse lanzan regularmente códigos promocionales por tiempo li
 4. Los check-ins diarios de HoYoLAB siguen su propio horario (04:00 + variación por defecto): `info → sign → home` por cuenta × juego, con las mismas cookies, resultados en la página Check-ins.
 5. Si un check-in falla porque las cookies caducaron, el programador puede **renovarlas automáticamente en modo headless** desde el perfil de navegador guardado (opción opt-in, cooldown por cuenta) — sin necesidad de volver a iniciar sesión manualmente mientras la sesión guardada siga siendo válida.
 
+## Novedades en 1.6.x
+
+El canje de códigos es más transparente y se autocompacta:
+
+- **Motivos de fallo claros** — cuando un código no se puede canjear, la UI
+  muestra la causa real de la API en lugar de `error found` opaco. Ej.:
+  `code expired or invalid (retcode -2001)` o `already claimed (retcode -2017)`.
+- **Purga automática de códigos muertos** — un código que falla como
+  expirado/inválido (retcode `-2001`/`-2003`) y nunca se canjeó se elimina
+  automáticamente, y los escaneos no lo vuelven a añadir, para no re-probar el
+  mismo código muerto en cada refresco.
+- **Visualización limpia de la recompensa** — un código canjeado sin detalle de
+  recompensa muestra un marcador `✓` en vez de una celda vacía.
+
 ## Características
 
 - **Monitorización en segundo plano** — comprueba fuentes cada N minutos (configurable, 15 por defecto)
@@ -93,17 +107,17 @@ hoyo-code-monitor-1.5.3-setup.exe /S /desktop=no /startup=no
 
 - **Panel de control** → Programas y características → "HoYo Code Monitor" → Desinstalar
 - **Silenciosa**: `uninstall.exe /S`
-- O elimina la carpeta de instalación y la clave de registro `HKCU\Software\HoYoCodeMonitor`
+- O elimina la carpeta de instalación y la clave de registro `HKCU\Software\HoYo Code Monitor`
 
 ### Ubicaciones de datos (persisten entre desinstalaciones/reinstalaciones)
 
 | Qué | Dónde |
 |---|---|
-| SQLite database | `%LOCALAPPDATA%\HoYoCodeMonitor\monitor.db` |
-| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYoCodeMonitor\config.toml` |
+| SQLite database | `%LOCALAPPDATA%\HoYo Code Monitor\monitor.db` |
+| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYo Code Monitor\config.toml` |
 | Encrypted Fernet key | OS keyring (Windows Credential Manager) |
-| Logs | `%LOCALAPPDATA%\HoYoCodeMonitor\logs\` |
-| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYoCodeMonitor\browser-profile\` |
+| Logs | `%LOCALAPPDATA%\HoYo Code Monitor\logs\` |
+| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYo Code Monitor\browser-profile\` |
 
 > Haz una copia de seguridad de `data/` + `config.toml` antes de una actualización mayor.
 
