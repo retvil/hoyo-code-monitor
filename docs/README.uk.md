@@ -16,6 +16,20 @@
 4. Щоденні відмітки HoYoLAB ідуть за власним розкладом (типово 04:00 + розкид): `info → sign → home` на акаунт × гру, тими самими куками, результат — на сторінці «Чек-іни».
 5. Якщо відмітка впала через прострочені куки, планувальник може **автоматично оновити їх у headless-режимі** зі збереженого браузерного профілю (опційний перемикач, пер-акаунт кулдаун) — без ручного повторного входу, поки збережена сесія валідна.
 
+## Що нового в 1.6.x
+
+Погашення кодів стало прозорішим і самочистячим:
+
+- **Чіткі причини помилок** — якщо код не погашено, UI показує справжню причину
+  з API замість незрозумілого `error found`. Наприклад:
+  `code expired or invalid (retcode -2001)` або `already claimed (retcode -2017)`.
+- **Ото-очищення мертвих кодів** — код, що не погашений як застарілий/недійсний
+  (retcode `-2001`/`-2003`) і ніколи не був погашений, автоматично видаляється,
+  а сканери більше не додають його повторно, щоб не тестувати той самий мертвий
+  код при кожному оновленні.
+- **Чистий відступ нагород** — погашений код без деталей нагороди показує маркер
+  `✓` замість порожньої комірки.
+
 ## Можливості
 
 - **Фоновий моніторинг** — перевірка джерел кожні N хвилин (налаштовується, типово 15)
@@ -92,17 +106,17 @@ hoyo-code-monitor-1.5.3-setup.exe /S /desktop=no /startup=no
 
 - **Панель керування** → Програми та компоненти → "HoYo Code Monitor" → Видалити
 - **Тихо**: `uninstall.exe /S`
-- Або видаліть теку встановлення та ключ реєстру `HKCU\Software\HoYoCodeMonitor`
+- Або видаліть теку встановлення та ключ реєстру `HKCU\Software\HoYo Code Monitor`
 
 ### Розташування даних (зберігаються між видаленням/перевстановленням)
 
 | Що | Де |
 |---|---|
-| SQLite database | `%LOCALAPPDATA%\HoYoCodeMonitor\monitor.db` |
-| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYoCodeMonitor\config.toml` |
+| SQLite database | `%LOCALAPPDATA%\HoYo Code Monitor\monitor.db` |
+| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYo Code Monitor\config.toml` |
 | Encrypted Fernet key | OS keyring (Windows Credential Manager) |
-| Logs | `%LOCALAPPDATA%\HoYoCodeMonitor\logs\` |
-| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYoCodeMonitor\browser-profile\` |
+| Logs | `%LOCALAPPDATA%\HoYo Code Monitor\logs\` |
+| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYo Code Monitor\browser-profile\` |
 
 > Зробіть резервну копію `data/` + `config.toml` перед мажорним оновленням.
 

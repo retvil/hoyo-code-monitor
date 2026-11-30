@@ -16,6 +16,18 @@ HoYoverse 遊戲經常推出限時促銷碼——而且很快就會過期。**Ho
 4. 每日 HoYoLAB 簽到依自己的排程執行（預設 04:00 + 隨機延遲）：每個帳號 × 遊戲執行 `info → sign → home`，使用相同 Cookie，結果顯示在「簽到」頁面。
 5. 若簽到因 Cookie 過期而失敗，排程器可從已儲存的瀏覽器設定檔**以無頭模式自動重新擷取**（可選開關、每帳號冷卻時間）——只要已儲存的會話仍然有效，就無需手動重新登入。
 
+## 1.6.x 的新功能
+
+兌換代碼現在更透明，並能自我清理：
+
+- **清晰的失敗原因** — 當代碼無法兌換時，UI 顯示來自 API 的真實原因，而不是模糊的
+  `error found`。例如：`code expired or invalid (retcode -2001)` 或
+  `already claimed (retcode -2017)`。
+- **自動清除失效代碼** — 作為已過期/無效 (retcode `-2001`/`-2003`) 失敗且從未兌換
+  的代碼會被自動刪除，掃描不再重新添加它，因此同一個失效率代碼不會在每次刷新時
+  被反覆測試。
+- **獎勵顯示更整潔** — 沒有獎勵細節的已兌換代碼顯示 `✓` 標記，而非空白儲存格。
+
 ## 功能
 
 - **背景監控** — 每 N 分鐘檢查來源（可設定，預設 15）
@@ -93,17 +105,17 @@ hoyo-code-monitor-1.5.3-setup.exe /S /desktop=no /startup=no
 
 - **控制台** → 程式和功能 → "HoYo Code Monitor" → 解除安裝
 - **靜默**：`uninstall.exe /S`
-- 或刪除安裝資料夾及登錄機碼 `HKCU\Software\HoYoCodeMonitor`
+- 或刪除安裝資料夾及登錄機碼 `HKCU\Software\HoYo Code Monitor`
 
 ### 資料位置（解除安裝/重新安裝後仍保留）
 
 | 項目 | 位置 |
 |---|---|
-| SQLite database | `%LOCALAPPDATA%\HoYoCodeMonitor\monitor.db` |
-| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYoCodeMonitor\config.toml` |
+| SQLite database | `%LOCALAPPDATA%\HoYo Code Monitor\monitor.db` |
+| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYo Code Monitor\config.toml` |
 | Encrypted Fernet key | OS keyring (Windows Credential Manager) |
-| Logs | `%LOCALAPPDATA%\HoYoCodeMonitor\logs\` |
-| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYoCodeMonitor\browser-profile\` |
+| Logs | `%LOCALAPPDATA%\HoYo Code Monitor\logs\` |
+| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYo Code Monitor\browser-profile\` |
 
 > 進行主要版本升級前，請備份 `data/` + `config.toml`。
 

@@ -16,6 +16,21 @@ HoYoverse ойындары мерзімі шектеулі промокодта�
 4. Күнделікті HoYoLAB белгілері өз кестесімен жүреді (әдепкі 04:00 + ауытқу): `info → sign → home` әр аккаунт × ойын үшін, сол cookie файлдарымен, нәтижелер «Белгілер» бетінде.
 5. Егер белгі мерзімі өткен cookie файлдарына байланысты сәтсіз болса, жоспарлаушы оларды сақталған браузер профилінен **headless режимінде автоматты түрде жаңарта алады** (опционалды қосқыш, әр аккаунт үшін кулдаун) — сақталған сессия жарамды болғанша қолмен қайта кіру қажет емес.
 
+## 1.6.x жаңа нәрсе
+
+Кодтарды жаздыруды анықтау және өзіне-өзі тазарту:
+
+- **Анық сәтсіздік себептері** — код жаздырылмаса, UI бұраңды `error found`
+  емес, API-ден шынайы себепті көрсетеді. Мысалы:
+  `code expired or invalid (retcode -2001)` немесе
+  `already claimed (retcode -2017)`.
+- **Өлі кодтарды авто-тазарту** — мерзімі өткен/өте қолданылмайтын ретінде
+  сәтсіз (retcode `-2001`/`-2003`) және ешқашан жаздырылмаған код
+  автоматты түрде өшіріледі, сканерлер оны қайта қоспайды, сондықтан сол өлі
+  код әр жаңартуда қайта тексерілмейді.
+- **Таза сыйлық көрінісі** — сыйлық мәліметсіз жаздырылған код бос ұяшық орнына
+  `✓` белгісіне ие болады.
+
 ## Мүмкіндіктер
 
 - **Фондық мониторинг** — көздерді әр N минут сайын тексеру (реттеледі, әдепкі 15)
@@ -92,17 +107,17 @@ hoyo-code-monitor-1.5.3-setup.exe /S /desktop=no /startup=no
 
 - **Басқару тақтасы** → Бағдарламалар мен компоненттер → "HoYo Code Monitor" → Жою
 - **Тыныш**: `uninstall.exe /S`
-- Немесе орнату қалтасын және `HKCU\Software\HoYoCodeMonitor` тіркеу кілтін жойыңыз
+- Немесе орнату қалтасын және `HKCU\Software\HoYo Code Monitor` тіркеу кілтін жойыңыз
 
 ### Деректер орны (жою/қайта орнату арасында сақталады)
 
 | Не | Қайда |
 |---|---|
-| SQLite database | `%LOCALAPPDATA%\HoYoCodeMonitor\monitor.db` |
-| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYoCodeMonitor\config.toml` |
+| SQLite database | `%LOCALAPPDATA%\HoYo Code Monitor\monitor.db` |
+| `config.toml` (settings, source definitions) | `%LOCALAPPDATA%\HoYo Code Monitor\config.toml` |
 | Encrypted Fernet key | OS keyring (Windows Credential Manager) |
-| Logs | `%LOCALAPPDATA%\HoYoCodeMonitor\logs\` |
-| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYoCodeMonitor\browser-profile\` |
+| Logs | `%LOCALAPPDATA%\HoYo Code Monitor\logs\` |
+| Browser profile (Playwright Chromium) | `%LOCALAPPDATA%\HoYo Code Monitor\browser-profile\` |
 
 > Мажорлық жаңарту алдында `data/` + `config.toml` резервтік көшірмесін жасаңыз.
 
