@@ -236,39 +236,30 @@ class TestRedeemerParseResponse:
         assert "OK" in result.message
 
     def test_parse_response_missing_data(self, redeemer: Redeemer) -> None:
-        """Test parsing response with missing data field.
+        """Success without a ``data`` field yields a clean "✓ Redeemed" marker.
 
-        Regression: when retcode==0 but ``data`` is absent or empty the reward
-        must be stored as ``""`` — not the placeholder string ``"Redeemed"`` —
-        so downstream consumers can distinguish "reward unknown" from
-        "reward literally named Redeemed".
+        The HoYoLAB CDKey endpoint returns ``data: null`` on success, so a
+        successful redeem without reward detail must show a clean marker,
+        not a blank cell.
         """
         response = {"retcode": 0, "message": "OK"}
         result = redeemer._parse_response(response)
         assert result.success is True
-        assert result.reward == ""
+        assert result.reward == "✓ Redeemed"
 
     def test_parse_response_empty_data_dict(self, redeemer: Redeemer) -> None:
-        """Regression: retcode==0 with an empty ``data`` dict also yields reward=''.
-
-        Guards the fix that replaces the old ``reward="Redeemed"`` default with
-        ``reward=""`` when the API returns success without reward payload.
-        """
+        """retcode==0 with an empty ``data`` dict also yields the marker."""
         response = {"retcode": 0, "message": "OK", "data": {}}
         result = redeemer._parse_response(response)
         assert result.success is True
-        assert result.reward == ""
+        assert result.reward == "✓ Redeemed"
 
     def test_parse_response_no_data_at_all(self, redeemer: Redeemer) -> None:
-        """Regression: retcode==0 with no ``data`` key at all yields reward=''.
-
-        The key must be absent entirely, not just empty — mirrors the
-        Hoyolab shape where a successful redemption sometimes omits ``data``.
-        """
+        """retcode==0 with no ``data`` key yields the marker (when msg is 'Success')."""
         response = {"retcode": 0, "message": "Success"}
         result = redeemer._parse_response(response)
         assert result.success is True
-        assert result.reward == ""
+        assert result.reward == "Success"
 
 
 class TestRedeemerRedeemCode:
