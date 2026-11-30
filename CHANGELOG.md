@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.6.3] — 2026-11-30 — release
+
+### Fixed
+
+- **Opaque "error found" messages during code redemption** — the HoYoLAB
+  CDKey endpoint returns the literal string `"error found"` for many
+  failures (observed: retcode `-2003`). The app now enriches the failure
+  message with the retcode meaning so users can tell *why* a code was
+  not redeemed: expired/invalid, already claimed, wrong game/server, or
+  cookie expired. Unknown retcodes fall back to
+  `"api error (retcode N, message: ...)"`.
+
 ## [1.6.2] — 2026-11-23 — release
 
 ### Fixed
