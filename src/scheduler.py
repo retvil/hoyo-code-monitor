@@ -928,7 +928,8 @@ class Scheduler:
         logger.info("Running daily check-ins on demand...")
 
         # If the background loop is live, run on it via a thread-safe bridge.
-        if self._loop is not None and self._loop.is_running():
+        live = self._loop
+        if live is not None and live.is_running():
             box: dict[str, Any] = {}
             err: list[BaseException] = []
             done = threading.Event()
@@ -942,7 +943,7 @@ class Scheduler:
                     finally:
                         done.set()
 
-                self._loop.call_soon_threadsafe(asyncio.ensure_future, _run())
+                live.call_soon_threadsafe(asyncio.ensure_future, _run())
 
             _bridge()
             if done.wait(timeout=180):
