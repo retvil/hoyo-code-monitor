@@ -169,6 +169,42 @@ class TestCodesCRUD:
         result = storage.get_code("NONEXISTENT")
         assert result is None
 
+    def test_add_code_skips_dead_code(self, storage: Storage) -> None:
+        """A code last failed as expired/invalid must not be re-added.
+
+        Regression: scans kept re-adding already-expired codes, so each dead
+        code was re-tested 2-3 times on every refresh. add_code now raises
+        IntegrityError for a code whose last failed log shows retcode -2001
+        (expired) or -2003 (invalid) and that was never redeemed.
+        """
+        storage.add_code("DEAD1", "wiki")
+        # FK: redemption_log.account_id references accounts.
+        acc_id = storage.add_account("acct", "1", "os_usa")
+        # Simulate a failed redemption that marked it expired.
+        storage.add_redemption_log(
+            code="DEAD1",
+            account_id=acc_id,
+            status="failed",
+            error_message="code expired or invalid (retcode -2001, api: error found)",
+        )
+        with pytest.raises(sqlite3.IntegrityError):
+            storage.add_code("DEAD1", "wiki")
+
+    def test_add_code_reallowed_after_success(self, storage: Storage) -> None:
+        """A redeemed code (even if it once failed) is not treated as dead."""
+        storage.add_code("OK1", "wiki")
+        acc_id2 = storage.add_account("acct2", "2", "os_usa")
+        storage.add_redemption_log(
+            code="OK1",
+            account_id=acc_id2,
+            status="failed",
+            error_message="retcode -2001",
+        )
+        storage.update_code_redemption("OK1", True, "reward")
+        # Redeemed now — re-adding a new source should NOT raise.
+        storage.add_code("OK1", "other_source")
+        assert "other_source" in storage.get_code("OK1")["sources"]
+
     def test_update_code_redemption_success(self, storage: Storage) -> None:
         """Test updating code redemption status to success."""
         storage.add_code("GENSHIN123", "wiki")
