@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 from datetime import datetime
 from typing import Any
@@ -16,7 +17,8 @@ from src.storage import Storage
 from src.templates import templates
 from src.web.app import _get_scheduler, _set_scheduler
 from src.web_views import checkin_logs_with_names, page_ctx
-from src.web_views import safe_detail as _safe_detail
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -62,7 +64,11 @@ async def run_checkins_now() -> dict[str, Any]:
     try:
         result = await asyncio.to_thread(sched.run_checkins_now)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=_safe_detail(e)) from e
+        logger.exception("run_checkins_now failed")
+        # Check-in failures are not secret-bearing (they're API/cookie status
+        # messages), so surface the real type + message instead of the masked
+        # '****...' form that used to hide the cause.
+        raise HTTPException(status_code=500, detail=f"{type(e).__name__}: {e}") from e
     else:
         return {"success": True, "result": result}
 

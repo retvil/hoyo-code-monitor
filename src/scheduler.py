@@ -916,8 +916,42 @@ class Scheduler:
 
         Returns:
             Summary dict from run_daily_checkins.
+
+        If the background scheduler loop is already running, the pass runs on
+        that loop (synchronously, via a helper scheduled on it) instead of a
+        fresh throwaway loop. This matters because the shared aiohttp session
+        is bound to the background loop: a new loop would fail every HTTP call
+        with a "different event loop" error.
         """
+        import threading
+
         logger.info("Running daily check-ins on demand...")
+
+        # If the background loop is live, run on it via a thread-safe bridge.
+        if self._loop is not None and self._loop.is_running():
+            box: dict[str, Any] = {}
+            err: list[BaseException] = []
+            done = threading.Event()
+
+            def _bridge() -> None:
+                async def _run() -> None:
+                    try:
+                        box["result"] = await self.run_daily_checkins(claimed_date)
+                    except BaseException as e:
+                        err.append(e)
+                    finally:
+                        done.set()
+
+                self._loop.call_soon_threadsafe(asyncio.ensure_future, _run())
+
+            _bridge()
+            if done.wait(timeout=180):
+                if err:
+                    raise err[0]
+                return box.get("result") or {}
+            raise TimeoutError("check-in pass timed out (180 s)")
+
+        # No running loop: use a throwaway one and clean up its session pool.
         loop = asyncio.new_event_loop()
         try:
             return loop.run_until_complete(self.run_daily_checkins(claimed_date))
