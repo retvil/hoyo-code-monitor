@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.6.5] — 2026-11-30 — release
+
+### Fixed
+
+- **"Check now" (check-ins) button 500 `****task`** — `run_checkins_now`
+  always created a throwaway event loop, but the shared aiohttp session is
+  bound to the *background* scheduler loop. When the scheduler was running
+  (the normal installed-app case), every HTTP call in the throwaway loop
+  failed, surfacing as a masked `****task` 500. It now bridges the pass
+  onto the running loop. The check-in error detail is also no longer
+  secret-masked, so the real cause is visible.
+
 ## [1.6.4] — 2026-11-30 — release
 
 ### Added
