@@ -16,6 +16,34 @@ from src.http_session import get_session
 
 logger = logging.getLogger(__name__)
 
+# Human-readable explanations for common Hoyolab CDKey retcodes. The API
+# often returns an opaque generic message ("error found") alongside a
+# specific retcode; this table lets us surface the *meaning* so the user
+# knows why a redemption failed instead of guessing.
+_CDK_RETCODE_TEXT: dict[int, str] = {
+    0: "ok",
+    -100: "cookie expired (re-login required)",
+    10001: "cookie expired (re-login required)",
+    -2001: "code expired or invalid",
+    -2002: "code not found / already claimed on this server",
+    -2003: "code not found or not valid for this game/server",
+    -2017: "code already claimed",
+    -2018: "code already claimed on this account",
+}
+
+
+def _describe_cdk_error(retcode: int, raw_message: str) -> str:
+    """Return a human-readable explanation for a failed CDKey redemption.
+
+    Combines the retcode with a known meaning (when available) and the raw
+    API message, so an opaque "error found" becomes actionable.
+    """
+    known = _CDK_RETCODE_TEXT.get(retcode)
+    if known:
+        return f"{known} (retcode {retcode}, api: {raw_message})"
+    # Unknown retcode: keep the raw message but still show the code.
+    return f"api error (retcode {retcode}, message: {raw_message})"
+
 
 class _HoyolabApiResponse(BaseModel):
     """Typed view over a HoYoLAB API JSON response.
@@ -270,6 +298,11 @@ class Redeemer:
                 reward = ", ".join(parts)
             if not reward and response_data:
                 reward = message if message and message != "OK" else "Redeemed"
+
+        if not success and retcode != 0:
+            # Enrich opaque API messages ("error found") with the retcode
+            # meaning so the user sees *why* the redemption failed.
+            message = _describe_cdk_error(retcode, message)
 
         return RedemptionResult(
             success=success,
