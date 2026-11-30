@@ -210,7 +210,9 @@ class TestRedeemerParseResponse:
         result = redeemer._parse_response(mock_failure_response)
         assert result.success is False
         assert result.reward == ""
-        assert result.message == "This code has already been used."
+        # -2003 is enriched with a known meaning.
+        assert "code not found or not valid for this game/server" in result.message
+        assert "retcode -2003" in result.message
         assert result.raw_response == mock_failure_response
 
     def test_parse_invalid_code_response(
@@ -220,14 +222,18 @@ class TestRedeemerParseResponse:
         result = redeemer._parse_response(mock_invalid_code_response)
         assert result.success is False
         assert result.reward == ""
-        assert result.message == "Invalid code."
+        # -2017 is enriched with a known meaning.
+        assert "code already claimed" in result.message
+        assert "retcode -2017" in result.message
 
     def test_parse_response_missing_retcode(self, redeemer: Redeemer) -> None:
         """Test parsing response with missing retcode defaults to failure."""
         response = {"message": "OK", "data": {}}
         result = redeemer._parse_response(response)
         assert result.success is False
-        assert result.message == "OK"
+        # Unknown retcode (-1 default) still surfaces the api message + code.
+        assert "retcode -1" in result.message
+        assert "OK" in result.message
 
     def test_parse_response_missing_data(self, redeemer: Redeemer) -> None:
         """Test parsing response with missing data field.
@@ -323,7 +329,8 @@ class TestRedeemerRedeemCode:
 
         assert result.success is False
         assert result.reward == ""
-        assert result.message == "This code has already been used."
+        assert "retcode -2003" in result.message
+        assert "code not found or not valid for this game/server" in result.message
 
     @pytest.mark.asyncio
     async def test_redeem_code_invalid_code(
@@ -350,7 +357,8 @@ class TestRedeemerRedeemCode:
             )
 
         assert result.success is False
-        assert result.message == "Invalid code."
+        assert "retcode -2017" in result.message
+        assert "code already claimed" in result.message
 
     @pytest.mark.asyncio
     async def test_redeem_code_missing_ltuid(self, redeemer: Redeemer) -> None:
@@ -618,6 +626,23 @@ class TestParseResponsePydantic:
         assert result.success is False
         assert result.reward == ""
         assert "Invalid redemption code" in result.message
+
+    def test_opaque_error_message_is_enriched(self, redeemer: Redeemer) -> None:
+        """API returns opaque 'error found'; retcode meaning must be appended.
+
+        Regression: the HoYoLAB CDKey endpoint returns the literal message
+        'error found' for many failures. The user sees that string verbatim,
+        which is useless. The retcode is the real reason, so the failure
+        message must be enriched with the known meaning (and the retcode).
+        """
+        data = {"retcode": -2003, "message": "error found", "data": None}
+        result = redeemer._parse_response(data)
+        assert result.success is False
+        # Enriched, not the opaque original alone.
+        assert result.message != "error found"
+        assert "error found" in result.message
+        assert "retcode -2003" in result.message
+        assert "not valid for this game/server" in result.message
 
     def test_unknown_shape_logs_warning(self, redeemer: Redeemer) -> None:
         """If retcode is a string (type drift), validation fails gracefully."""
