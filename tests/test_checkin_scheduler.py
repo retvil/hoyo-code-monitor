@@ -434,38 +434,20 @@ class TestStopCancelsCheckinPass:
 
 
 class TestRunCheckinsNowLoopBridge:
-    """run_checkins_now must reuse a running background loop, not create a
-    second one (a fresh loop would fail every HTTP call because the shared
-    aiohttp session is bound to the background loop)."""
+    """run_checkins_now_async must await the pass on the current running loop
+    (the web/uvicorn loop) instead of a throwaway one. aiohttp's ClientTimeout
+    context manager raises 'Timeout context manager should be used inside a
+    task' when the pass runs on a run_until_complete loop started in a worker
+    thread, which is what the blocking run_checkins_now + to_thread did."""
 
-    def test_uses_running_loop_via_bridge(self, storage: Storage, account_id: int) -> None:
-        """When self._loop.is_running() is True, the bridge branch is taken and
-        the pass runs on that live loop."""
+    @pytest.mark.asyncio
+    async def test_async_runs_on_current_loop(self, storage: Storage, account_id: int) -> None:
+        """run_checkins_now_async awaits on the caller's running loop."""
         assert account_id > 0
-        import asyncio
-        import threading
-
-        # Disable the global so the pass short-circuits immediately — we only
-        # need to prove the bridge routes through the live loop, not that the
-        # check-in itself succeeds.
         storage.set_config("checkin_enabled", "false")
         scheduler = make_scheduler(storage, FakeTransport())
 
-        live_loop = asyncio.new_event_loop()
-        scheduler._loop = live_loop
-
-        def _run_loop() -> None:
-            asyncio.set_event_loop(live_loop)
-            live_loop.run_forever()
-
-        t = threading.Thread(target=_run_loop, daemon=True)
-        t.start()
-        try:
-            result = scheduler.run_checkins_now()
-        finally:
-            live_loop.call_soon_threadsafe(live_loop.stop)
-            t.join(timeout=10)
-
-        # Completed on the shared running loop, returned the summary shape.
+        # Must be awaitable and run on the test's asyncio loop (not a new one).
+        result = await scheduler.run_checkins_now_async()
         assert "games_claimed" in result
         assert result["games_claimed"] == 0  # disabled global -> skipped

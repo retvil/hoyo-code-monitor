@@ -917,48 +917,35 @@ class Scheduler:
         Returns:
             Summary dict from run_daily_checkins.
 
-        If the background scheduler loop is already running, the pass runs on
-        that loop (synchronously, via a helper scheduled on it) instead of a
-        fresh throwaway loop. This matters because the shared aiohttp session
-        is bound to the background loop: a new loop would fail every HTTP call
-        with a "different event loop" error.
+        Runs on a throwaway event loop (this method is blocking, called from a
+        worker thread via asyncio.to_thread). The shared aiohttp session is
+        per-loop (see src/http_session), so a fresh loop gets its own session
+        — no contention with the background scheduler loop.
         """
-        import threading
-
         logger.info("Running daily check-ins on demand...")
-
-        # If the background loop is live, run on it via a thread-safe bridge.
-        live = self._loop
-        if live is not None and live.is_running():
-            box: dict[str, Any] = {}
-            err: list[BaseException] = []
-            done = threading.Event()
-
-            def _bridge() -> None:
-                async def _run() -> None:
-                    try:
-                        box["result"] = await self.run_daily_checkins(claimed_date)
-                    except BaseException as e:
-                        err.append(e)
-                    finally:
-                        done.set()
-
-                live.call_soon_threadsafe(asyncio.ensure_future, _run())
-
-            _bridge()
-            if done.wait(timeout=180):
-                if err:
-                    raise err[0]
-                return box.get("result") or {}
-            raise TimeoutError("check-in pass timed out (180 s)")
-
-        # No running loop: use a throwaway one and clean up its session pool.
         loop = asyncio.new_event_loop()
         try:
             return loop.run_until_complete(self.run_daily_checkins(claimed_date))
         finally:
             self._release_loop_pool(loop)
             loop.close()
+
+    async def run_checkins_now_async(
+        self, claimed_date: str | None = None
+    ) -> dict[str, Any]:
+        """Async variant of :meth:`run_checkins_now` for use inside a running
+        event loop (e.g. the web/uvicorn loop).
+
+        The blocking :meth:`run_checkins_now` creates a throwaway loop and runs
+        the pass on it; that is fine for a worker thread, but aiohttp's
+        ``ClientTimeout`` context manager raises ``RuntimeError: Timeout context
+        manager should be used inside a task`` when its request runs on a loop
+        that was started via ``run_until_complete`` inside a thread. Awaiting
+        this method directly on the web loop keeps every HTTP call in a proper
+        task context, so the check-in pass (and any auto-refresh) works.
+        """
+        logger.info("Running daily check-ins on demand (async)...")
+        return await self.run_daily_checkins(claimed_date)
 
     @staticmethod
     def _release_loop_pool(loop: asyncio.AbstractEventLoop) -> None:

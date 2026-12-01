@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import re
 from datetime import datetime
@@ -62,7 +61,11 @@ async def run_checkins_now() -> dict[str, Any]:
         _set_scheduler(create_scheduler_from_storage())
     sched = _get_scheduler()
     try:
-        result = await asyncio.to_thread(sched.run_checkins_now)
+        # Run the pass on the web loop directly (await), NOT via
+        # asyncio.to_thread: aiohttp's ClientTimeout context manager raises
+        # 'Timeout context manager should be used inside a task' when the
+        # request runs on a throwaway loop started in a worker thread.
+        result = await sched.run_checkins_now_async()
     except Exception as e:
         logger.exception("run_checkins_now failed")
         # Check-in failures are not secret-bearing (they're API/cookie status
