@@ -30,6 +30,10 @@ Zbieranie kodów jest bardziej przejrzyste i samo-oczyszczające:
 - **Czysty wyświetl nagrody** — zrealizowany kod bez szczegółów nagrody pokazuje
   znacznik `✓` zamiast pustej komórki.
 
+- **Sprawdzanie teraz** - przycisk "Sprawdz teraz" (ktory wywolyl 500
+  `****task`) teraz dziala w petli webowej i konczy sie. Szczegoly blędu nie są
+  już maskowane.
+
 ## Funkcje
 
 - **Monitorowanie w tle** — sprawdzanie źródeł co N minut (konfigurowalne, domyślnie 15)

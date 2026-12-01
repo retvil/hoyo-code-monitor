@@ -49,6 +49,10 @@ Redemption got more transparent and self-cleaning:
 - **Clean reward display** — a redeemed code with no reward detail shows a
   `✓` marker instead of a blank cell.
 
+- **Check-now fix** - the Check-ins "Check now" button (which fired a 500 `****task`)
+  now runs the check-in pass on the web loop, so it completes. The error detail
+  is also no longer secret-masked.
+
 ## Features
 
 - **Background monitoring** — checks sources every N minutes (configurable, default 15)
