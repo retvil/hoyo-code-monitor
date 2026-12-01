@@ -50,6 +50,10 @@ Die Code-Einlösung ist jetzt transparenter und räumt sich selbst auf:
 - **Sauberer Belohnungs-Display** — ein eingelöster Code ohne
   Belohnungsdetails zeigt ein `✓`-Symbol statt einer leeren Zelle.
 
+- **Pruefung jetzt** - die Check-in-Taste "Jetzt pruefen" (die eine 500 `****task`
+  ausgeloest hatte) laeuft jetzt auf der Web-Loop und schließt ab. Die Fehlerdetails
+  werden nicht mehr maskiert.
+
 ## Funktionen
 
 - **Hintergrundüberwachung** — prüft Quellen alle N Minuten (konfigurierbar, Standard 15)

@@ -30,6 +30,9 @@ Kod geçersiz kılma artık daha şeffaf ve kendini temizleyici:
 - **Temiz ödül görünümü** — ödül detayı olmayan kullanılan bir kod, boş hücre
   yerine `✓` işareti gösterir.
 
+- **Simdi kontrol** - Cekimlerin "Simdi deneyin" dugmesi (500 `****task` hatasi
+  veren) artik web dongusunda calisir ve tamamlanir. Hata detayi artik maskelenmez.
+
 ## Özellikler
 
 - **Arka plan izleme** — kaynakları her N dakikada bir kontrol eder (yapılandırılabilir, varsayılan 15)

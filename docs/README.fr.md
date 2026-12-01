@@ -50,6 +50,10 @@ La rédemption des codes est plus transparente et auto-organisée :
 - **Affichage propre de la récompense** — un code rédimé sans détail de
   récompense affiche un marqueur `✓` au lieu d'une cellule vide.
 
+- **Verification immediete** - le bouton "Verifier maintenant" (qui declenchait
+  une 500 `****task`) s'execute desormais sur la boucle web et s'acheve. Le detail
+  de l'erreur n'est plus masque.
+
 ## Fonctionnalités
 
 - **Surveillance en arrière-plan** — vérifie les sources toutes les N minutes (configurable, 15 par défaut)

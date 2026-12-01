@@ -30,6 +30,10 @@ El canje de códigos es más transparente y se autocompacta:
 - **Visualización limpia de la recompensa** — un código canjeado sin detalle de
   recompensa muestra un marcador `✓` en vez de una celda vacía.
 
+- **Verificacion inmediata** - el boton "Verificar ahora" (que lanzaba una 500
+  `****task`) ahora se ejecuta en el bucle web y finaliza. El detalle del error
+  ya no esta enmascarado.
+
 ## Características
 
 - **Monitorización en segundo plano** — comprueba fuentes cada N minutos (configurable, 15 por defecto)

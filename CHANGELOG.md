@@ -4,13 +4,15 @@
 
 ### Fixed
 
-- **"Check now" (check-ins) button 500 `****task`** — `run_checkins_now`
-  always created a throwaway event loop, but the shared aiohttp session is
-  bound to the *background* scheduler loop. When the scheduler was running
-  (the normal installed-app case), every HTTP call in the throwaway loop
-  failed, surfacing as a masked `****task` 500. It now bridges the pass
-  onto the running loop. The check-in error detail is also no longer
-  secret-masked, so the real cause is visible.
+- **"Check now" (check-ins) button 500 `****task`** — the Check-ins "Check
+  now" button ran the check-in pass on a throwaway event loop via
+  `asyncio.to_thread`. aiohttp's `ClientTimeout` context manager then raised
+  `RuntimeError: Timeout context manager should be used inside a task`
+  (every HTTP call in that loop wasn't in a task context), which `safe_detail`
+  masked to the opaque `****task`. The button now awaits
+  `Scheduler.run_checkins_now_async()` directly on the web/uvicorn loop, so
+  every check-in HTTP call runs in a proper task. The check-in error detail is
+  also no longer secret-masked — the real `Type: message` is surfaced.
 
 ## [1.6.4] — 2026-11-30 — release
 
