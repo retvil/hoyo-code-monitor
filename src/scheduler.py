@@ -930,9 +930,7 @@ class Scheduler:
             self._release_loop_pool(loop)
             loop.close()
 
-    async def run_checkins_now_async(
-        self, claimed_date: str | None = None
-    ) -> dict[str, Any]:
+    async def run_checkins_now_async(self, claimed_date: str | None = None) -> dict[str, Any]:
         """Async variant of :meth:`run_checkins_now` for use inside a running
         event loop (e.g. the web/uvicorn loop).
 
