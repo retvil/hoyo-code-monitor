@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.6] — 2026-12-05 — release
+
+### Fixed
+
+- **Cookie-expired retcode -1071** — Hoyoverse CDKey endpoint returns `-1071`
+  ("Please log in") for expired sessions. Previously only `-100` and `10001`
+  triggered cookie-expired handling, so `-1071` left cookies as `"ok"` and the
+  scheduler retried forever with a dead session. Now `-1071` marks cookies as
+  expired and surfaces the real reason in the UI.
+
 ## [1.6.5] — 2026-11-30 — release
 
 ### Fixed
