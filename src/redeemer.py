@@ -24,6 +24,7 @@ _CDK_RETCODE_TEXT: dict[int, str] = {
     0: "ok",
     -100: "cookie expired (re-login required)",
     10001: "cookie expired (re-login required)",
+    -1071: "please log in (session expired)",
     -2001: "code expired or invalid",
     -2002: "code not found / already claimed on this server",
     -2003: "code not found or not valid for this game/server",
