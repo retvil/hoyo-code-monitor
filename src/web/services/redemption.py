@@ -89,8 +89,8 @@ class RedemptionService:
         retcode = res.raw_response.get("retcode")
         claimed = res.success or retcode in (-2017, -2018)
 
-        # Cookie-expired path
-        if retcode in (10001, -100):
+        # Cookie-expired path (retcodes -100, 10001, -1071 all mean "log in again")
+        if retcode in (10001, -100, -1071):
             self.storage.set_account_cookie_state(acc_name, "expired")
             logger.info("Cookie expired for account %s (retcode %s)", acc_name, retcode)
 

@@ -523,6 +523,39 @@ class TestImportGameData:
         # The dead code should have been auto-purged.
         assert s.get_code("DEAD2") is None
 
+    def test_redeem_single_cookie_expired_1071_sets_state(
+        self, client: TestClient, temp_db: str
+    ) -> None:
+        """retcode -1071 ("Please log in") must mark cookies as expired.
+
+        Regression: the cookie-expired path only checked retcodes -100 and
+        10001. Hoyoverse also returns -1071 for a dead session, which
+        previously left cookies as 'ok' and the scheduler retried forever.
+        """
+        from src.redeemer import RedemptionResult
+
+        s = Storage(temp_db)
+        s.add_account("rc1071", "3", "os_usa")
+        s.set_account_redeem("rc1071", True)
+        s.store_account_cookies("rc1071", {"ltuid": "3", "ltoken": "z"})
+        s.add_code("ANYCODE", "t1")
+
+        mock_redeemer = AsyncMock()
+        mock_redeemer.redeem_code = AsyncMock(
+            return_value=RedemptionResult(
+                success=False,
+                reward="",
+                message="please log in (retcode -1071, api: error found)",
+                raw_response={"retcode": -1071, "message": "error found"},
+            )
+        )
+        mock_redeemer.__aenter__ = AsyncMock(return_value=mock_redeemer)
+        mock_redeemer.__aexit__ = AsyncMock(return_value=None)
+        with patch("src.redeemer.Redeemer", return_value=mock_redeemer):
+            r = client.post("/codes/ANYCODE/redeem", headers={"HX-Request": "true"})
+        assert r.status_code == 200
+        assert s.get_account_cookie_state("rc1071") == "expired"
+
 
 class TestBrowserProfileCollision:
     """Regression C-2: per-account profile dirs must not collide."""

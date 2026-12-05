@@ -226,6 +226,19 @@ class TestRedeemerParseResponse:
         assert "code already claimed" in result.message
         assert "retcode -2017" in result.message
 
+    def test_parse_response_cookie_expired_retcode_1071(self, redeemer: Redeemer) -> None:
+        """retcode -1071 ("Please log in") is enriched with cookie-expired text.
+
+        Regression: Hoyoverse CDKey endpoint returns -1071 for expired login
+        sessions. Without it in _CDK_RETCODE_TEXT the user sees the opaque
+        'error found' and the scheduler keeps retrying with a dead session.
+        """
+        response = {"retcode": -1071, "message": "error found", "data": None}
+        result = redeemer._parse_response(response)
+        assert result.success is False
+        assert "retcode -1071" in result.message
+        assert "please log in" in result.message.lower() or "re-login" in result.message.lower()
+
     def test_parse_response_missing_retcode(self, redeemer: Redeemer) -> None:
         """Test parsing response with missing retcode defaults to failure."""
         response = {"message": "OK", "data": {}}
