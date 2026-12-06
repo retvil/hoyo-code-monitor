@@ -252,9 +252,13 @@ async def capture_cookies(
                 "Bundled Chromium missing or too small (%s); using system Chrome",
                 exe,
             )
-            sys_chrome = Path(
-                os.environ.get("PROGRAMFILES", r"C:\Program Files")
-            ) / "Google" / "Chrome" / "Application" / "chrome.exe"
+            sys_chrome = (
+                Path(os.environ.get("PROGRAMFILES", r"C:\Program Files"))
+                / "Google"
+                / "Chrome"
+                / "Application"
+                / "chrome.exe"
+            )
             if sys_chrome.is_file():
                 launch_kwargs["executable_path"] = str(sys_chrome)
             else:
