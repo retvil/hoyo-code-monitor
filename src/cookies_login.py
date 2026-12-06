@@ -202,6 +202,7 @@ async def capture_cookies(
     headless: bool = False,
     prefer_saved_session: bool = False,
     account_slug: str = "default",
+    force_login: bool = False,
 ) -> dict[str, str]:
     """Open login page and wait until auth cookies appear.
 
@@ -213,6 +214,9 @@ async def capture_cookies(
             This is the fast path for automatic cookie refresh.
         account_slug: Account name — each account gets its own browser
             profile directory so sessions don't collide.
+        force_login: When True, always open the login page even if the
+            profile already has cookies. Set this for manual re-login from
+            the Web UI so the user can refresh a dead session.
 
     Returns:
         Dict with at least ltuid + ltoken.
@@ -268,9 +272,10 @@ async def capture_cookies(
             **launch_kwargs,
         )
         try:
-            # Already logged in from previous run?
+            # Already logged in from previous run? Skip the login page
+            # unless force_login is set (manual re-login from the Web UI).
             found = _normalize(await context.cookies())
-            if found.get("ltuid") and found.get("ltoken"):
+            if not force_login and found.get("ltuid") and found.get("ltoken"):
                 logger.info("Already logged in via saved profile (headless=%s)", headless)
                 return found
             if headless and prefer_saved_session:
