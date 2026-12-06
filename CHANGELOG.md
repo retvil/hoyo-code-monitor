@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.7] — 2026-12-06 — release
+
+### Fixed
+
+- **Re-login silent failure** — when Playwright's bundled Chromium download was
+  corrupt (4 MB stub instead of ~400 MB), `capture_cookies` returned empty
+  cookies silently, the UI reported success, but the Hoyoverse session stayed
+  dead. Now falls back to system Chrome when bundled Chromium is missing or too
+  small (<50 MB).
+
 ## [1.6.6] — 2026-12-05 — release
 
 ### Fixed
