@@ -238,12 +238,30 @@ async def capture_cookies(
     # Blocking download (~170MB first run) must not stall the event loop
     await asyncio.to_thread(ensure_chromium)
     async with async_playwright() as p:
-        # Persistent profile: login survives restarts, user logs in once
+        # Persistent profile: login survives restarts, user logs in once.
+        # If the bundled Chromium is missing or corrupted (partial download,
+        # disk error), fall back to the system Chrome so re-login still works.
+        launch_kwargs: dict[str, Any] = {
+            "headless": headless,
+            "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "locale": "en-US",
+        }
+        exe = chromium_executable()
+        if exe is None or exe.stat().st_size < 50_000_000:
+            logger.warning(
+                "Bundled Chromium missing or too small (%s); using system Chrome",
+                exe,
+            )
+            sys_chrome = Path(
+                os.environ.get("PROGRAMFILES", r"C:\Program Files")
+            ) / "Google" / "Chrome" / "Application" / "chrome.exe"
+            if sys_chrome.is_file():
+                launch_kwargs["executable_path"] = str(sys_chrome)
+            else:
+                logger.warning("System Chrome not found; letting Playwright pick whatever it can")
         context = await p.chromium.launch_persistent_context(
             profile_dir(account_slug),
-            headless=headless,
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-            locale="en-US",
+            **launch_kwargs,
         )
         try:
             # Already logged in from previous run?
