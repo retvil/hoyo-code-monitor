@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.8] — 2026-12-06 — release
+
+### Fixed
+
+- **Manual Re-login kept dead session** — `capture_cookies` returned stale
+  cookies from the saved Playwright profile without opening the login page,
+  so the Re-login button silently stored the same dead session. The Web UI
+  now passes `force_login=True` so the browser always shows the HoYoLAB
+  login page.
+
 ## [1.6.7] — 2026-12-06 — release
 
 ### Fixed
