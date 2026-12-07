@@ -374,7 +374,9 @@ async def run_once() -> dict[str, Any]:
         _set_scheduler(create_scheduler_from_storage())
     sched = _get_scheduler()
     try:
-        result = sched.run_once()
+        # Async variant: this route runs on the uvicorn loop, so a blocking
+        # run_once() (throwaway loop) would break aiohttp's ClientTimeout.
+        result = await sched.run_once_async()
     except Exception as e:
         raise HTTPException(status_code=500, detail=_safe_detail(e)) from e
     else:
