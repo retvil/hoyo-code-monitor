@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.16] — 2026-12-07 — release
+
+### UI
+
+- **Sidebar logo** — the app emblem now always shows in the top-left (when no
+  game is selected), replacing the plain square.
+
 ## [1.6.15] — 2026-12-07 — release
 
 ### UI
