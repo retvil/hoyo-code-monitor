@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.13] — 2026-12-07 — release
+
+### UI
+
+- **Per-game emblems** — the five game icons are now rich, recognizable tiles
+  (GI sword, HSR planet, ZZZ glitched Z, HI3 flame, ToT gavel) instead of tiny
+  single-color glyphs.
+
 ## [1.6.12] — 2026-12-07 — release
 
 ### UI
