@@ -11,24 +11,24 @@
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px;">
     <a href="/" style="text-decoration: none; color: inherit;">
-        <div class="card game-card" data-accent="#4338ca" style="--ga-glow: rgba(67,56,202,0.35); margin-bottom: 0; border-left: 3px solid var(--border); {% if not current_game %}box-shadow: 0 4px 18px -4px rgba(67,56,202,0.35);{% endif %}">
+        <div class="card game-card {% if not current_game %}is-active{% endif %}" data-accent="#4338ca" style="--ga-glow: rgba(67,56,202,0.35); margin-bottom: 0; border-left: 3px solid var(--border); {% if not current_game %}border-left-color: #4338ca;{% endif %}">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <svg style="width: 32px; height: 32px; flex: none;" aria-hidden="true"><use href="#g-all"/></svg>
+                <svg class="gc-ic" aria-hidden="true"><use href="#g-all"/></svg>
                 <div>
-                    <div style="font-weight: 600; font-size: 0.85rem; line-height: 1.2;">All games</div>
-                    <div><span style="font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums;">{{ stats.total_codes }}</span> <span class="muted" style="font-size: 0.78rem;">{{ stats.successful }} redeemed</span></div>
+                    <div class="gc-title" style="font-weight: 600; font-size: 0.85rem; line-height: 1.2;">All games</div>
+                    <div><span class="gc-num" style="font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums;">{{ stats.total_codes }}</span> <span class="muted" style="font-size: 0.78rem;">{{ stats.successful }} redeemed</span></div>
                 </div>
             </div>
         </div>
     </a>
     {% for g in game_cards %}
     <a href="/?game={{ g.id }}" style="text-decoration: none; color: inherit;">
-        <div class="card game-card" data-accent="{{ g.accent }}" style="--ga-glow: {{ g.accent }}59; margin-bottom: 0; border-left: 3px solid {{ g.accent }}; {% if g.active %}box-shadow: 0 4px 18px -4px {{ g.accent }}66;{% endif %}">
+        <div class="card game-card {% if g.active %}is-active{% endif %}" data-accent="{{ g.accent }}" style="--ga-glow: {{ g.accent }}59; margin-bottom: 0; border-left: 3px solid {{ g.accent }}; {% if g.active %}box-shadow: 0 4px 18px -4px {{ g.accent }}66;{% endif %}">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <svg style="width: 32px; height: 32px; flex: none;" aria-hidden="true"><use href="#g-{{ g.id }}"/></svg>
+                <svg class="gc-ic" aria-hidden="true"><use href="#g-{{ g.id }}"/></svg>
                 <div>
-                    <div style="font-weight: 600; font-size: 0.85rem; line-height: 1.2;">{{ g.name }} {% if g.id in games_with_account %}<span class="badge badge-ok" style="font-size: 0.65rem;">account</span>{% endif %}</div>
-                    <div><span style="font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums;">{{ g.total }}</span> <span class="muted" style="font-size: 0.78rem;">{{ g.redeemed }} redeemed</span></div>
+                    <div class="gc-title" style="font-weight: 600; font-size: 0.85rem; line-height: 1.2;">{{ g.name }} {% if g.id in games_with_account %}<span class="badge badge-ok" style="font-size: 0.65rem;">account</span>{% endif %}</div>
+                    <div><span class="gc-num" style="font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums;">{{ g.total }}</span> <span class="muted" style="font-size: 0.78rem;">{{ g.redeemed }} redeemed</span></div>
                 </div>
             </div>
         </div>
