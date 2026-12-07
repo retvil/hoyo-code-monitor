@@ -945,6 +945,20 @@ class Scheduler:
         logger.info("Running daily check-ins on demand (async)...")
         return await self.run_daily_checkins(claimed_date)
 
+    async def run_once_async(self) -> dict[str, Any]:
+        """Async variant of :meth:`run_once` for use inside a running event loop
+        (the web/uvicorn loop).
+
+        :meth:`run_once` spins up a throwaway loop via ``run_until_complete``.
+        When called from an async route that is already running on the uvicorn
+        loop, that throwaway loop owns a *different* aiohttp session than the
+        one the background scheduler uses, so aiohttp's ``ClientTimeout`` raises
+        ``RuntimeError`` inside the cycle. Awaiting this method directly keeps
+        every HTTP call in a proper task on the existing loop.
+        """
+        logger.info("Running single check cycle (async)...")
+        return await self._run_check_cycle()
+
     @staticmethod
     def _release_loop_pool(loop: asyncio.AbstractEventLoop) -> None:
         """Release the shared-session entry owned by ``loop`` before it closes.
