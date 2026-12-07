@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.6.10] — 2026-12-07 — release
+
+### UI
+
+- **Restored the game aesthetic** — the v1.6.9 "unslop" pass over-flattened
+  the interface and stripped the per-game identity (GI teal / HSR red / ZZZ
+  violet / HI3 amber / ToT pink). Restored the game-color hero gradient, the
+  brand-mark glow, the topbar gradient line, and per-game card glows, while
+  keeping the quality wins: tabular numerals on KPIs, snappier buttons
+  (`scale(0.97)` on press), tighter heading tracking, status-colored table
+  rows, and a `.btn-icon` utility.
+
 ## [1.6.9] — 2026-12-07 — release
 
 ### UI

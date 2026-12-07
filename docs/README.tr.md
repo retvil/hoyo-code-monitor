@@ -33,6 +33,11 @@ Kod geçersiz kılma artık daha şeffaf ve kendini temizleyici:
 - **Simdi kontrol** - Cekimlerin "Simdi deneyin" dugmesi (500 `****task` hatasi
   veren) artik web dongusunda calisir ve tamamlanir. Hata detayi artik maskelenmez.
 
+- **Oyun estetiği geri getirildi** - v1.6.9 tasarım adımı arayüzü fazla
+  sadeleştirmişti. Oyun renkleri (GI turkuaz, HSR kırmızı, ZZZ mor, HI3
+  kehribar, ToT pembe), hero gradyanı, logo ışıltısı ve oyun kartı parıltıları
+  geri geldi.
+
 ## Özellikler
 
 - **Arka plan izleme** — kaynakları her N dakikada bir kontrol eder (yapılandırılabilir, varsayılan 15)
