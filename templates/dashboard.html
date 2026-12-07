@@ -4,27 +4,27 @@
 {% block content %}
 <div class="hero">
     <svg class="mascot" aria-hidden="true"><use href="#mascot"/></svg>
-    <div>
+    <div class="hero-text">
     <h2>{% if current_game and current_game in game_accents %}{{ game_accents[current_game].name }}{% else %}{{ t('app_name') }}{% endif %}</h2>
         <p>{{ stats.total_codes }} {{ t('total_codes').lower() }} — {{ stats.successful }} {{ t('redeemed').lower() }} — {{ stats.failed }} {{ t('stats_failed').lower() }}</p>
     </div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px;">
     <a href="/" style="text-decoration: none; color: inherit;">
-        <div class="card" style="margin-bottom: 0; border-left: 3px solid var(--border); {% if not current_game %}box-shadow: var(--shadow-md);{% endif %}">
+        <div class="card game-card" data-accent="{{ game_accents.get('genshin', {}).get('accent', '#4338ca') }}" style="margin-bottom: 0; border-left: 3px solid var(--border); {% if not current_game %}box-shadow: 0 4px 18px -4px rgba(67,56,202,0.35);{% endif %}">
             <div class="muted" style="font-size: 0.78rem;">All games</div>
-            <div style="font-size: 1.4rem; font-weight: 700;">{{ stats.total_codes }}</div>
+            <div style="font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums;">{{ stats.total_codes }}</div>
             <div class="muted" style="font-size: 0.78rem;">{{ stats.successful }} redeemed</div>
         </div>
     </a>
     {% for g in game_cards %}
     <a href="/?game={{ g.id }}" style="text-decoration: none; color: inherit;">
-        <div class="card" style="margin-bottom: 0; border-left: 3px solid {{ g.accent }}; {% if g.active %}box-shadow: var(--shadow-md);{% endif %}">
+        <div class="card game-card" data-accent="{{ g.accent }}" style="margin-bottom: 0; border-left: 3px solid {{ g.accent }}; {% if g.active %}box-shadow: 0 4px 18px -4px {{ g.accent }}66;{% endif %}">
             <div style="display: flex; align-items: center; gap: 8px;">
                 <svg style="width: 26px; height: 26px; flex: none; color: {{ g.accent }};"><use href="#g-{{ g.id }}"/></svg>
                 <div>
                     <div style="font-weight: 600; font-size: 0.85rem; line-height: 1.2;">{{ g.name }} {% if g.id in games_with_account %}<span class="badge badge-ok" style="font-size: 0.65rem;">account</span>{% endif %}</div>
-                    <div><span style="font-size: 1.3rem; font-weight: 700;">{{ g.total }}</span> <span class="muted" style="font-size: 0.78rem;">{{ g.redeemed }} redeemed</span></div>
+                    <div><span style="font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums;">{{ g.total }}</span> <span class="muted" style="font-size: 0.78rem;">{{ g.redeemed }} redeemed</span></div>
                 </div>
             </div>
         </div>
