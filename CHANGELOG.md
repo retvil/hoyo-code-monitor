@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.17] — 2026-12-07 — release
+
+### UI
+
+- **Active card emphasis** — the game (or All-games) card you're currently on
+  now renders larger and more prominent.
+
 ## [1.6.16] — 2026-12-07 — release
 
 ### UI
