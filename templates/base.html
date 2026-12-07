@@ -43,7 +43,8 @@
                display: grid; grid-template-columns: 224px 1fr; min-height: 100vh;
                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 10l2.5 7.5L70 20l-7.5 2.5L60 30l-2.5-7.5L50 20l7.5-2.5z' fill='%234338ca' fill-opacity='0.05'/%3E%3Ccircle cx='20' cy='80' r='1.5' fill='%234338ca' fill-opacity='0.06'/%3E%3Ccircle cx='100' cy='95' r='1' fill='%233ec6b8' fill-opacity='0.08'/%3E%3C/svg%3E"); }
         .brand-mark { width: 22px; height: 22px; flex: none;
-                       background: var(--accent); border-radius: 6px; }
+                       background: linear-gradient(135deg, var(--game-accent, var(--accent)) 0%, var(--accent) 100%);
+                       border-radius: 6px; box-shadow: 0 0 10px rgba(62,198,184,0.30); }
         aside.sidebar { background: var(--surface); border-right: 1px solid var(--border);
                         padding: 16px 12px; position: sticky; top: 0; height: 100vh; }
         .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; padding: 8px 10px 4px; }
@@ -61,8 +62,10 @@
         .topbar h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
         .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
                 padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
-                transition: box-shadow 0.2s ease; }
+                transition: box-shadow 0.2s ease, transform 0.15s ease; }
         .card:hover { box-shadow: var(--shadow-md); }
+        .game-card { padding: 14px 16px; }
+        .game-card:hover { transform: translateY(-2px); }
         .btn { transition: background 0.15s ease, transform 0.1s ease; }
         .btn:active { transform: scale(0.97); }
         .topbar { position: relative; }
@@ -128,16 +131,16 @@
         .kpi .v { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em;
                   font-variant-numeric: tabular-nums; line-height: 1.1; }
         .kpi .l { color: var(--muted); font-size: 0.82rem; }
-        .hero { border-radius: var(--radius); padding: 20px 24px; margin-bottom: 20px;
-                background: var(--surface); border: 1px solid var(--border);
-                box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+        .hero { border-radius: var(--radius); padding: 22px 24px; margin-bottom: 20px; color: #fff;
+                background: linear-gradient(120deg, var(--game-accent, var(--accent)) 0%, var(--accent) 60%, #1e1b4b 140%);
+                position: relative; overflow: hidden;
                 display: flex; align-items: center; gap: 20px; }
         .hero::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-                        background: var(--accent); border-radius: var(--radius) 0 0 var(--radius); }
-        .hero h2 { margin: 0 0 4px; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
-        .hero p { margin: 0; color: var(--muted); font-size: 0.88rem; }
-        .hero .mascot { width: 52px; height: 52px; flex: none; color: var(--accent);
-                        opacity: 0.9; margin-right: 4px; }
+                        background: rgba(255,255,255,0.35); }
+        .hero h2 { margin: 0 0 4px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+        .hero p { margin: 0; color: rgba(255,255,255,0.82); font-size: 0.88rem; }
+        .hero .mascot { width: 56px; height: 56px; flex: none; color: #fff; opacity: 0.92; }
+        .hero .hero-text { min-width: 0; }
         .empty { text-align: center; padding: 28px 12px; color: var(--muted); }
         .empty svg { width: 56px; height: 56px; color: var(--border); margin-bottom: 8px; }
         .table-scroll { overflow-x: auto; }
