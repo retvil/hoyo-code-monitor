@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.9] — 2026-12-07 — release
+
+### UI
+
+- **Redesigned dashboard** — flatter hero card (no purple blob/glow), tabular
+  numerals on KPIs, snappier buttons, status-colored table rows.
+
 ## [1.6.8] — 2026-12-06 — release
 
 ### Fixed
