@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.18] — 2026-12-07 — release
+
+### Fixed
+
+- **Run-check button (500 `****ning`)** — the dashboard's Run-check button
+  raised a 500 because the blocking scheduler path was called on the web event
+  loop. It now uses an async variant so the manual check cycle works.
+
 ## [1.6.17] — 2026-12-07 — release
 
 ### UI
