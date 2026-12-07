@@ -21,7 +21,7 @@
     <a href="/?game={{ g.id }}" style="text-decoration: none; color: inherit;">
         <div class="card game-card" data-accent="{{ g.accent }}" style="margin-bottom: 0; border-left: 3px solid {{ g.accent }}; {% if g.active %}box-shadow: 0 4px 18px -4px {{ g.accent }}66;{% endif %}">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <svg style="width: 26px; height: 26px; flex: none; color: {{ g.accent }};"><use href="#g-{{ g.id }}"/></svg>
+                <svg style="width: 32px; height: 32px; flex: none;" aria-hidden="true"><use href="#g-{{ g.id }}"/></svg>
                 <div>
                     <div style="font-weight: 600; font-size: 0.85rem; line-height: 1.2;">{{ g.name }} {% if g.id in games_with_account %}<span class="badge badge-ok" style="font-size: 0.65rem;">account</span>{% endif %}</div>
                     <div><span style="font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums;">{{ g.total }}</span> <span class="muted" style="font-size: 0.78rem;">{{ g.redeemed }} redeemed</span></div>
