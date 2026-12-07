@@ -72,6 +72,16 @@
         .card:hover { box-shadow: var(--shadow-md); }
         .game-card { padding: 14px 16px; position: relative; overflow: hidden;
                      transition: box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.22,1,0.36,1), border-color 0.25s ease; }
+        /* The game you are currently on renders larger + spans wider so it's
+        the obvious "you are here" anchor. */
+        .game-card.is-active { grid-column: span 2; padding: 18px 20px;
+                               border-left-width: 4px;
+                               box-shadow: 0 8px 24px -6px var(--ga-glow, var(--shadow-md)); }
+        .game-card.is-active .gc-title { font-size: 1rem; }
+        .game-card.is-active .gc-num { font-size: 1.7rem; }
+        .gc-ic { width: 32px; height: 32px; flex: none; }
+        .game-card.is-active .gc-ic { width: 40px; height: 40px; }
+        @media (max-width: 560px) { .game-card.is-active { grid-column: auto; } }
         .game-card:hover { transform: translateY(-4px);
                            box-shadow: 0 10px 26px -6px var(--ga-glow, var(--shadow-md)); }
         /* A soft light sweep across the card on hover (uses the game accent). */
