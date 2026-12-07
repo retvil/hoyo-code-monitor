@@ -30,13 +30,16 @@
             --shadow-md: 0 4px 16px rgba(28,27,26,0.07);
         }
         [data-theme="dark"] {
-            --bg: #0f1117; --surface: #171a23; --fg: #e6e8ee; --muted: #9aa3b2;
-            --border: #2e3238; --accent: #8b7cf6; --accent-soft: #2c2a4a;
-            --good: #4ade80; --good-soft: #14331f; --bad: #f87171; --bad-soft: #3f1d1d;
-            --warn: #f59e0b; --warn-soft: #3a2f1a;
-            --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
-            --shadow-md: 0 4px 16px rgba(0,0,0,0.35);
+            --bg: #0b0d13; --surface: #14161f; --fg: #e2e4ec; --muted: #8b93a3;
+            --border: #262a35; --accent: #8b7cf6; --accent-soft: #26233f;
+            --good: #34d399; --good-soft: #10291d; --bad: #f87171; --bad-soft: #341a1a;
+            --warn: #f59e0b; --warn-soft: #2e2617;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.25);
+            --shadow-md: 0 6px 20px rgba(0,0,0,0.40);
         }
+        [data-theme="dark"] .brand-mark { box-shadow: 0 0 8px rgba(62,198,184,0.18); }
+        [data-theme="dark"] .card { box-shadow: var(--shadow-sm); }
+        [data-theme="dark"] .card:hover { box-shadow: var(--shadow-md); }
         * { box-sizing: border-box; }
         body { margin: 0; background: var(--bg); color: var(--fg);
                font: 14px/1.5 -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
@@ -48,6 +51,8 @@
         aside.sidebar { background: var(--surface); border-right: 1px solid var(--border);
                         padding: 16px 12px; position: sticky; top: 0; height: 100vh; }
         .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; padding: 8px 10px 4px; }
+        .brand svg { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+        .brand:hover svg { transform: rotate(-8deg) scale(1.1); }
         .brand small { display: block; font-weight: 400; color: var(--muted); font-size: 0.75rem; }
         .nav { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; }
         .nav .group-label { font-size: 11px; color: var(--muted); padding: 12px 10px 4px; }
@@ -66,6 +71,12 @@
         .card:hover { box-shadow: var(--shadow-md); }
         .game-card { padding: 14px 16px; }
         .game-card:hover { transform: translateY(-2px); }
+        /* Game icons: gentle pop + nudge on card hover */
+        .game-card svg { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+        .game-card:hover svg { transform: rotate(-6deg) scale(1.14); }
+        @media (prefers-reduced-motion: reduce) {
+            .game-card svg, .game-card:hover svg { transition: none; }
+        }
         .btn { transition: background 0.15s ease, transform 0.1s ease; }
         .btn:active { transform: scale(0.97); }
         .topbar { position: relative; }
@@ -139,8 +150,17 @@
                         background: rgba(255,255,255,0.35); }
         .hero h2 { margin: 0 0 4px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
         .hero p { margin: 0; color: rgba(255,255,255,0.82); font-size: 0.88rem; }
-        .hero .mascot { width: 56px; height: 56px; flex: none; color: #fff; opacity: 0.92; }
-        .hero .hero-text { min-width: 0; }
+        .hero .hero-text { min-width: 0; flex: 1; }
+        .hero .mascot { position: absolute; right: 20px; top: 50%; transform: translateY(-50%) rotate(8deg);
+                        width: 84px; height: 84px; color: #fff; opacity: 0.9;
+                        filter: drop-shadow(0 4px 14px rgba(0,0,0,0.25));
+                        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+        .hero:hover .mascot { transform: translateY(-50%) rotate(0deg) scale(1.06); }
+        @media (max-width: 560px) {
+            .hero { flex-direction: column; align-items: flex-start; }
+            .hero .mascot { position: static; transform: none; width: 60px; height: 60px; }
+            .hero:hover .mascot { transform: scale(1.05); }
+        }
         .empty { text-align: center; padding: 28px 12px; color: var(--muted); }
         .empty svg { width: 56px; height: 56px; color: var(--border); margin-bottom: 8px; }
         .table-scroll { overflow-x: auto; }
