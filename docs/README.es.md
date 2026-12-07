@@ -34,6 +34,11 @@ El canje de códigos es más transparente y se autocompacta:
   `****task`) ahora se ejecuta en el bucle web y finaliza. El detalle del error
   ya no esta enmascarado.
 
+- **Estética de juego restaurada** - el paso de v1.6.9 había aplanado de
+  más la interfaz. Los colores por juego (GI turquesa, HSR rojo, ZZZ violeta,
+  HI3 ámbar, ToT rosa), el degradado hero, el brillo del logo y de las
+  tarjetas están de vuelta.
+
 ## Características
 
 - **Monitorización en segundo plano** — comprueba fuentes cada N minutos (configurable, 15 por defecto)

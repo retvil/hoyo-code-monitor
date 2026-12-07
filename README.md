@@ -53,6 +53,12 @@ Redemption got more transparent and self-cleaning:
   now runs the check-in pass on the web loop, so it completes. The error detail
   is also no longer secret-masked.
 
+- **Game aesthetic restored** - the v1.6.9 design pass over-flattened the
+  interface. The per-game colors (GI teal, HSR red, ZZZ violet, HI3 amber,
+  ToT pink), the hero gradient, brand-mark glow, and game-card glows are back,
+  while the quality wins stay: tabular KPI numbers, snappier buttons, and
+  status-colored table rows.
+
 ## Features
 
 - **Background monitoring** — checks sources every N minutes (configurable, default 15)

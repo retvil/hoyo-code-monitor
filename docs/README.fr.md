@@ -54,6 +54,11 @@ La rédemption des codes est plus transparente et auto-organisée :
   une 500 `****task`) s'execute desormais sur la boucle web et s'acheve. Le detail
   de l'erreur n'est plus masque.
 
+- **Esthétique jeu restaurée** - le passage de v1.6.9 avait trop aplatit
+  l'interface. Les couleurs par jeu (turquoise GI, rouge HSR, violet ZZZ,
+  ambre HI3, rose ToT), le dégradé hero, la lueur du logo et des cartes sont
+  de retour, les gains de qualité restent.
+
 ## Fonctionnalités
 
 - **Surveillance en arrière-plan** — vérifie les sources toutes les N minutes (configurable, 15 par défaut)

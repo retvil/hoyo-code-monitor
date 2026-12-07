@@ -54,6 +54,11 @@ Die Code-Einlösung ist jetzt transparenter und räumt sich selbst auf:
   ausgeloest hatte) laeuft jetzt auf der Web-Loop und schließt ab. Die Fehlerdetails
   werden nicht mehr maskiert.
 
+- **Spiel-Ästhetik wiederhergestellt** - der Redesign-Pass in v1.6.9 hat
+  das Interface übermäßig abgeflacht. Die Spiel-Farben (GI-Türkis, HSR-Rot,
+  ZZZ-Violett, HI3-Amber, ToT-Pink), der Hero-Verlauf, das Logo-Glow und die
+  Spiel-Karten-Glow sind zurück, die Qualitäts-Gewinne bleiben.
+
 ## Funktionen
 
 - **Hintergrundüberwachung** — prüft Quellen alle N Minuten (konfigurierbar, Standard 15)

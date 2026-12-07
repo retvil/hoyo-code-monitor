@@ -34,6 +34,10 @@ Zbieranie kodów jest bardziej przejrzyste i samo-oczyszczające:
   `****task`) teraz dziala w petli webowej i konczy sie. Szczegoly blędu nie są
   już maskowane.
 
+- **Przywrócono estetykę gier** - redesign v1.6.9 nadmiernie "wygładził"
+  interfejs. Kolory gier (GI turkus, HSR czerwony, ZZZ fiolet, HI3 bursztyn,
+  ToT róż), gradient hero, blask logo i kartek gier wróciły.
+
 ## Funkcje
 
 - **Monitorowanie w tle** — sprawdzanie źródeł co N minut (konfigurowalne, domyślnie 15)
