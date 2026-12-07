@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.14] — 2026-12-07 — release
+
+### UI
+
+- **Game-card hover** — a game-tinted light sweep now glides across each card,
+  with a lift, colored glow, and emblem pop.
+
 ## [1.6.13] — 2026-12-07 — release
 
 ### UI
