@@ -53,6 +53,7 @@
         .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; padding: 8px 10px 4px; }
         .brand svg { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
         .brand:hover svg { transform: rotate(-8deg) scale(1.1); }
+        .brand-emblem { width: 30px; height: 30px; flex: none; }
         .brand small { display: block; font-weight: 400; color: var(--muted); font-size: 0.75rem; }
         .nav { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; }
         .nav .group-label { font-size: 11px; color: var(--muted); padding: 12px 10px 4px; }
@@ -307,7 +308,7 @@ function setTheme(theme){
 })();
 </script>
 <aside class="sidebar">
-    <div class="brand">{% if current_game and current_game in game_accents %}<svg style="width: 30px; height: 30px; flex: none;" aria-hidden="true"><use href="#g-{{ current_game }}"/></svg>{% else %}<span class="brand-mark" aria-hidden="true"></span>{% endif %}        <span>{{ t('app_name') }}<small>v{{ app_version }} — by {{ app_author }}{% if current_game and current_game in game_accents %} — {{ game_accents[current_game].name }}{% endif %}</small></span></div>
+    <div class="brand">{% if current_game and current_game in game_accents %}<svg style="width: 30px; height: 30px; flex: none;" aria-hidden="true"><use href="#g-{{ current_game }}"/></svg>{% else %}<svg class="brand-emblem" aria-hidden="true"><use href="#g-all"/></svg>{% endif %}        <span>{{ t('app_name') }}<small>v{{ app_version }} — by {{ app_author }}{% if current_game and current_game in game_accents %} — {{ game_accents[current_game].name }}{% endif %}</small></span></div>
     <nav class="nav">
         <div class="group-label">{{ t('nav_monitor') }}</div>
         <a href="/" class="{% if request.path == '/' %}active{% endif %}">{{ t('nav_dashboard') }}</a>
