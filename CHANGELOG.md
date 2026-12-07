@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.11] — 2026-12-07 — release
+
+### UI
+
+- **Polish pass** — a large decorative mascot in the hero, hover animations on
+  the game icons, and a deeper, softer dark theme.
+
 ## [1.6.10] — 2026-12-07 — release
 
 ### UI
