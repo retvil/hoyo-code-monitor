@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.12] — 2026-12-07 — release
+
+### UI
+
+- **Site favicon** — the browser tab now shows the real project icon (gradient
+  tile + mascot) instead of the old generic placeholder.
+
 ## [1.6.11] — 2026-12-07 — release
 
 ### UI
