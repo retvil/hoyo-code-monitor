@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.15] — 2026-12-07 — release
+
+### UI
+
+- **All-games emblem** — the All-games card now shows the real app icon,
+  matching the per-game emblems.
+
 ## [1.6.14] — 2026-12-07 — release
 
 ### UI
