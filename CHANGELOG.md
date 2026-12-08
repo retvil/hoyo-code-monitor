@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.19] — 2026-12-08 — release
+
+### UI
+
+- **Auto-refresh codes table** — after Cleanup / Redeem-all / single Redeem /
+  Delete the table and KPI counts update in place (filters preserved), no
+  manual reload needed.
+- **Action results as toasts** — redeem/cleanup/login/test results now appear
+  as sliding toast notifications instead of raw text next to the buttons.
+
 ## [1.6.18] — 2026-12-07 — release
 
 ### Fixed

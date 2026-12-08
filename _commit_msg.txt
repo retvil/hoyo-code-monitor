@@ -1,0 +1,21 @@
+ui: auto-refresh codes table + move action results to toasts
+
+Two UX problems:
+
+1. Dead/unredeemed codes lingered in the table after Cleanup / Redeem-all
+   until a manual page refresh. Those buttons now call refreshCodesTable(),
+   which re-fetches the table preserving the active source/status/search
+   filters, and also bumps the KPI stats + recent logs. The single-code
+   Redeem and Delete buttons refresh the same way (no full-page reload that
+   loses filters).
+
+2. Action results used to dump raw text right next to the buttons
+   (e.g. "Removed 68 dead codes" / "Redeemed: 3, failed: 1" / login errors /
+   "N codes found"). Those are now toasts:
+   - Redeem-all / Cleanup / single Redeem / Delete: hx-swap="none" so the
+     response only fires the toast, not an inline span.
+   - Accounts Login / Re-login: hx-swap="none" (toast + delayed reload so the
+     cookie-expired badge updates), removing the inline error span.
+   - Sources Test: hx-swap="none" + handleSourceTest() toasts "N codes found"
+     or the error, removing the inline result div.
+   - Toasts got a slide-in animation, stronger shadow and rounded corners.
