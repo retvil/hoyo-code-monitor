@@ -1,4 +1,4 @@
-<div class="card" id="codes-table" hx-get="/partials/recent-codes" hx-trigger="load" hx-swap="outerHTML">
+<div class="card" id="codes-table">
 <div class="card-title" style="margin-bottom: 12px;">{{ t('recent_codes') }} ({{ total }})</div>
 <form hx-get="/partials/recent-codes" hx-target="#codes-table" hx-swap="outerHTML" hx-trigger="change, keyup delay:400ms from:input" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;" onsubmit="return false;">
     <select name="source" style="width: auto; min-width: 160px;">
@@ -24,7 +24,7 @@
     <button class="btn btn-icon btn-danger" hx-post="/codes/cleanup" hx-swap="none" hx-confirm="Delete all expired/invalid codes?" hx-on::after-request="if(event.detail.successful){ refreshCodesTable(); }">{{ t('cleanup_dead') }}</button>
 </div>
 {% if codes %}
-<details open>
+<details>
     <summary class="muted" style="cursor: pointer; font-size: 0.85rem; margin-bottom: 8px;">Table ({{ total }})</summary>
     <div class="table-scroll">
     <table>
