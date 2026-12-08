@@ -20,14 +20,13 @@
                 <td class="mono" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ src.selector }}</td>
                 <td>{% if src.enabled %}<span class="badge badge-ok">{{ t('enabled') }}</span>{% else %}<span class="badge badge-bad">{{ t('disabled') }}</span>{% endif %}</td>
                 <td style="white-space: nowrap;">
-                    <button class="btn btn-icon" hx-post="/sources/{{ src.name }}/test" hx-target="#test-{{ src.name }}" hx-swap="innerHTML">{{ t('test') }}</button>
+                    <button class="btn btn-icon" hx-post="/sources/{{ src.name }}/test" hx-swap="none" hx-indicator="#test-spin-{{ src.name }}" hx-on::after-request="handleSourceTest(event)">{{ t('test') }} <span id="test-spin-{{ src.name }}" class="spinner htmx-indicator" aria-hidden="true"></span></button>
                     {% if src.enabled %}
                     <button class="btn btn-icon" hx-post="/sources/{{ src.name }}/disable" hx-swap="none" onclick="setTimeout(()=>location.reload(),500)">{{ t('disable') }}</button>
                     {% else %}
                     <button class="btn btn-icon btn-primary" hx-post="/sources/{{ src.name }}/enable" hx-swap="none" onclick="setTimeout(()=>location.reload(),500)">{{ t('enable') }}</button>
                     {% endif %}
                     <button class="btn btn-icon btn-danger" hx-delete="/sources/{{ src.name }}" hx-confirm="Delete source '{{ src.name }}'?" hx-swap="none" onclick="setTimeout(()=>location.reload(),800)">{{ t('delete') }}</button>
-                    <div id="test-{{ src.name }}" style="font-size: 0.8rem; margin-top: 4px;"></div>
                 </td>
             </tr>
             {% endfor %}
