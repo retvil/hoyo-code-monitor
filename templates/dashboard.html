@@ -36,7 +36,7 @@
     {% endfor %}
 </div>
 
-<div class="card" hx-get="/partials/scheduler-status" hx-trigger="{% if scheduler and scheduler.running %}every 5s{% else %}load{% endif %}" hx-swap="outerHTML">
+<div class="card" hx-get="/partials/scheduler-status" hx-trigger="{% if scheduler and scheduler.running %}every 15s{% else %}load{% endif %}" hx-swap="outerHTML">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <div class="card-title">{{ t('scheduler') }}</div>
         {% if scheduler and scheduler.running %}
@@ -133,7 +133,7 @@
     <p class="muted">Loading...</p>
 </div>
 
-<div class="card" hx-get="/partials/recent-logs" hx-trigger="every 10s" hx-swap="outerHTML">
+<div class="card" hx-get="/partials/recent-logs" hx-trigger="reveared" hx-swap="innerHTML">
     <details>
         <summary class="card-title" style="cursor: pointer;">{{ t('redemption_log') }} ({{ logs | length }})</summary>
         <div style="margin-top: 12px;">
