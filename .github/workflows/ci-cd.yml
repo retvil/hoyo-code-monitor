@@ -177,7 +177,13 @@ jobs:
   docker:
     needs: lint-and-test
     runs-on: ubuntu-latest
-    if: github.event_name == 'release' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    # Build-only on push events (main/dev + tags). Do NOT run on `release`
+    # events: the GITHUB_TOKEN a release run receives can't create the
+    # ghcr.io/retvil/... package, so the push fails with
+    # "installation not allowed to Create organization package". The Windows
+    # installer (the real artifact) is produced by the build job, so a Docker
+    # image on a release is not required.
+    if: github.event_name != 'release' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -185,24 +191,13 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      - name: Log in to ghcr.io
-        if: github.event_name == 'release'
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push Docker image
+      - name: Build Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
-          push: ${{ github.event_name == 'release' }}
-          # On non-release pushes (main/dev) tag_name is empty, so the second
-          # tag would be "ghcr.io/<repo>:" (an invalid reference). Only emit it
-          # when we're actually on a release.
+          push: false
+          load: true
           tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ${{ github.event_name == 'release' && format('ghcr.io/{0}:{1}', github.repository, github.event.release.tag_name) || '' }}
+            ghcr.io/${{ github.repository }}:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
