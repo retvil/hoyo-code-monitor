@@ -1,0 +1,14 @@
+perf: reduce codes-table jank and constant re-rendering
+
+The dashboard felt slow with ~104 codes because of redundant/constant
+front-end re-renders, not the (sub-ms) backend queries:
+
+- The #codes-table partial carried its own hx-trigger="load" so the
+  dashboard placeholder's load fetch looped (double request on every page
+  load). Removed the trigger from the partial; the placeholder owns the
+  initial fetch.
+- The codes table now renders collapsed by default (was <details open>),
+  so 20 rows x 4 action buttons + game emblems no longer paint on load.
+- Toned down polling: stats 10s -> 30s, scheduler-status 5s -> 15s, and
+  the redemption log now loads on demand (hx-trigger="reveared") instead of
+  every 10s.

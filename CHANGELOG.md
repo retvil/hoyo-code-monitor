@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.6.20] — 2026-12-08 — release
+
+### Performance
+
+- **Faster dashboard** — the codes table now loads without a redundant
+  double-fetch, renders collapsed by default, and polling was reduced (stats
+  30s, scheduler 15s, logs on-demand). The page is much snappier with many
+  codes.
+
 ## [1.6.19] — 2026-12-08 — release
 
 ### UI
