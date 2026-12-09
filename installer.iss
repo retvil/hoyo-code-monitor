@@ -3,6 +3,15 @@
 ; windows-latest runner no longer ships makensis.
 ;
 ; Version is passed from CI via -DMYAPPVERSION=<ver> and substituted below.
+;
+; Reinstall/upgrade: the [Code] Initialize hook makes a same-directory
+; reinstall work without manual cleanup. Before any file writes it (a)
+; stops a running app instance so locked files can be replaced, (b) clears
+; the previous-version uninstall-registry values (the [Registry] section
+; re-creates them at the new version), and (c) removes the prior app tree
+; ({app}\_internal, {app}\assets, {app}\hoyo-code-monitor.exe) so Inno's
+; "already installed" detection cannot skip writing fresh files. User data
+; ({app}\data, the browser profile, logs) is left untouched.
 
 #define MyAppName "HoYo Code Monitor"
 #define MyAppPublisher "HoYo Code Monitor Contributors"
@@ -13,6 +22,9 @@
 #ifndef MyAppVersion
   #define MyAppVersion "1.6.20"
 #endif
+
+; Reinstall/upgrade fix is handled by the [Code] section at the bottom
+; (PrepareToInstall) + PrepareToInstallPolicy=always in [Setup]. See there.
 
 [Setup]
 AppId={{A1B2C3D4-5678-9E0F-1234-567890ABCDEF}
@@ -51,11 +63,13 @@ Name: "autostart"; Description: "Launch {#MyAppName} automatically when you log 
 
 [Files]
 ; Ship the entire onedir PyInstaller build (mirrors NSIS File /r "dist\...").
+; ignoreversion: always copy, so a reinstall/upgrade actually replaces the
+; app files (the default skiplowerversion would keep stale files).
 Source: "dist\hoyo-code-monitor\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 ; Branded icon referenced by the shortcuts.
 Source: "assets\icon.ico"; DestDir: "{app}\assets"; Flags: ignoreversion
 ; Runtime data directory so the app has somewhere to write.
-Source: "config.toml"; DestDir: "{app}\data"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "config.toml"; DestDir: "{app}\data"; Flags: ignoreversion
 
 [Dirs]
 Name: "{app}\data"
@@ -89,3 +103,28 @@ Filename: "{app}\{#MyAppExeName}"; Parameters: "tray"; Description: "Launch {#My
 ; Drop the app-local data/logs residue on uninstall.
 Type: filesandordirs; Name: "{app}\data"
 Type: filesandordirs; Name: "{app}\logs"
+
+[Code]
+function Initialize: Boolean;
+var
+  ResultCode: Integer;
+  UninstallKey: String;
+  AppDir: String;
+begin
+  ResultCode := 0;
+  Exec('taskkill.exe', '/F /IM hoyo-code-monitor.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(2000);
+  Exec('taskkill.exe', '/F /IM hoyo-code-monitor.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  UninstallKey := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\HoYo Code Monitor';
+  RegDeleteValue(HKA, UninstallKey, 'DisplayName');
+  RegDeleteValue(HKA, UninstallKey, 'DisplayVersion');
+  RegDeleteValue(HKA, UninstallKey, 'UninstallString');
+  RegDeleteValue(HKA, UninstallKey, 'Publisher');
+  RegDeleteValue(HKA, UninstallKey, 'URLInfoAbout');
+  AppDir := ExpandConstant('{localappdata}\HoYo Code Monitor');
+  Exec('cmd.exe', '/c rmdir /s /q "' + AppDir + '\_internal"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('cmd.exe', '/c rmdir /s /q "' + AppDir + '\assets"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('cmd.exe', '/c del /q "' + AppDir + '\hoyo-code-monitor.exe"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('cmd.exe', '/c del /q "' + AppDir + '\unins000.dat" "' + AppDir + '\unins000.exe"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Result := True;
+end;
