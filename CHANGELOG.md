@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.21] — 2026-12-09 — release
+
+### Installer
+
+- **Self-updating installer** — reinstalling/upgrading in the same directory
+  now works without manually deleting anything. The installer stops a running
+  instance, clears the old uninstall record, and lays down a fresh app tree.
+
 ## [1.6.20] — 2026-12-08 — release
 
 ### Performance

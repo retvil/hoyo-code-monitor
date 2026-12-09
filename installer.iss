@@ -20,7 +20,7 @@
 
 ; CI injects the real version; fall back to the last known release.
 #ifndef MyAppVersion
-  #define MyAppVersion "1.6.20"
+  #define MyAppVersion "1.6.21"
 #endif
 
 ; Reinstall/upgrade fix is handled by the [Code] section at the bottom
