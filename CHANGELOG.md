@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.6.22] — 2026-12-23 — release
+
+### Fixed
+
+- **Re-login opened a browser that closed instantly** — a forced re-login
+  kept the account's old, server-side-dead HoYoLAB session in the browser
+  profile, so the login page auto-restored it, the window closed in a second,
+  and the same stale cookies were stored again. Codes therefore kept failing
+  with "please log in (session expired)" (-1071). Now the HoYo session cookies
+  (`.hoyolab.com`, `.hoyo-tech.com`, `.hoyoverse.com`, `.genshin.com`) are
+  cleared before a forced re-login, so a real login is required.
+
 ## [1.6.21] — 2026-12-09 — release
 
 ### Installer
@@ -152,7 +164,10 @@
 
 ### Added
 
-- **Auto-purge of dead codes** — codes that fail redemption as expired/invalid (retcode -2001/-2003) and were never redeemed are now automatically deleted, and scans no longer re-add them. Stops the same dead code being re-tested on every refresh.
+- **Auto-purge of dead codes** — codes that fail redemption as expired/invalid
+  (retcode -2001/-2003) and were never redeemed are now automatically deleted,
+  and scans no longer re-add them. Stops the same dead code being re-tested on
+  every refresh.
 
 ## [1.6.3] — 2026-11-30 — release
 
@@ -280,7 +295,7 @@
   notification in the bottom-right corner (4s success, 8s error). Both inline
   badge and toast show the account name + reward/error message.
 
-- **PROJECT_OVERVIEW.md** — project purpose, 8 key scenarios, architecture
+- **PROJECT_OVERVIEW.md** ��� project purpose, 8 key scenarios, architecture
   diagram, module map, data model, technology stack rationale, 10 key
   invariants, and critical known issues (C-1 through C-4) documented.
 
