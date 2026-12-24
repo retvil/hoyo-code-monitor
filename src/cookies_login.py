@@ -26,6 +26,12 @@ SKIP_PREFIXES = ("_ga", "_gid", "_gat", "_hj", "intercom-", "cf_", "__cf")
 SKIP_EXACT: frozenset[str] = frozenset({"mi18nLang", "DEVICEFP", "_MHYUUID", "Hm_lvt_", "Hm_lpvt_"})
 POLL_SECONDS = 2.0
 
+# Domains whose cookies carry the HoYoLAB/HoYoverse login session. When the
+# user forces a fresh re-login, these are cleared first so the browser shows
+# a real login form instead of silently "restoring" a server-side-dead
+# session (which is what makes re-login useless and keeps -1071 coming back).
+HOYO_SESSION_DOMAINS = (".hoyolab.com", ".hoyo-tech.com", ".hoyoverse.com", ".genshin.com")
+
 
 def profile_dir(account_slug: str = "default") -> str:
     """Persistent browser profile dir, isolated per account.
@@ -272,6 +278,19 @@ async def capture_cookies(
             **launch_kwargs,
         )
         try:
+            if force_login:
+                # The saved profile holds ltuid/ltoken that HoYoLAB has
+                # already invalidated server-side (that's why we're
+                # re-logging in). If we let them sit, the login page
+                # auto-restores the dead session and the captured cookies
+                # are the same stale ones. Wipe the HoYo session domains
+                # so the browser shows a genuine password form.
+                for domain in HOYO_SESSION_DOMAINS:
+                    try:
+                        await context.clear_cookies(domain=domain)
+                    except Exception:
+                        logger.debug("clear_cookies(%s) failed; continuing", domain, exc_info=True)
+                logger.info("Cleared HoYoLAB session cookies for a forced re-login")
             # Already logged in from previous run? Skip the login page
             # unless force_login is set (manual re-login from the Web UI).
             found = _normalize(await context.cookies())
