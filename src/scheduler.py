@@ -909,26 +909,19 @@ class Scheduler:
             loop.close()
 
     def run_checkins_now(self, claimed_date: str | None = None) -> dict[str, Any]:
-        """Run a daily check-in pass immediately (blocking, for manual triggers).
+        """Synchronous entry point; delegate to the async variant.
 
-        Args:
-            claimed_date: Local date YYYY-MM-DD (defaults to today).
-
-        Returns:
-            Summary dict from run_daily_checkins.
-
-        Runs on a throwaway event loop (this method is blocking, called from a
-        worker thread via asyncio.to_thread). The shared aiohttp session is
-        per-loop (see src/http_session), so a fresh loop gets its own session
-        — no contention with the background scheduler loop.
+        The live web path uses :meth:`run_checkins_now_async` directly on
+        the running loop; this method only exists for CLI / one-shot
+        callers that have no loop of their own.
         """
-        logger.info("Running daily check-ins on demand...")
         loop = asyncio.new_event_loop()
         try:
-            return loop.run_until_complete(self.run_daily_checkins(claimed_date))
+            asyncio.set_event_loop(loop)
+            return loop.run_until_complete(self.run_checkins_now_async(claimed_date))
         finally:
-            self._release_loop_pool(loop)
             loop.close()
+            asyncio.set_event_loop(None)
 
     async def run_checkins_now_async(self, claimed_date: str | None = None) -> dict[str, Any]:
         """Async variant of :meth:`run_checkins_now` for use inside a running

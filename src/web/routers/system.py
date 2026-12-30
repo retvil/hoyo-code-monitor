@@ -217,23 +217,27 @@ async def update_config(
     app_data_dir_path = app_data_dir()
 
     def _validate_safe_path(value: str, setting: str) -> None:
-        """Reject path-traversal and absolute paths outside the app data dir."""
+        """Reject path-traversal and any resolved path outside the app data dir.
+
+        Both relative and absolute values are resolved against the app data
+        directory, then checked to remain inside it. This closes the gap where
+        a relative path (e.g. a sibling dir) could escape the sandbox.
+        """
         if ".." in value:
             raise HTTPException(
                 status_code=400,
                 detail=f"{setting} must not contain '..' (path traversal not allowed)",
             )
+        base = app_data_dir_path.resolve()
         candidate = Path(value)
-        if candidate.is_absolute():
-            try:
-                candidate = candidate.resolve()
-                app_data_dir_path.resolve()
-                candidate.relative_to(app_data_dir_path)
-            except ValueError:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"{setting} must be within the app data directory ({app_data_dir_path})",
-                ) from None
+        resolved = (base / candidate).resolve() if not candidate.is_absolute() else candidate.resolve()
+        try:
+            resolved.relative_to(base)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"{setting} must resolve within the app data directory ({base})",
+            ) from None
 
     _validate_safe_path(db_path, "db_path")
     _validate_safe_path(log_file, "log_file")

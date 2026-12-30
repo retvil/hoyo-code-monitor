@@ -642,17 +642,6 @@ class Storage:
                 }
         return result
 
-    def get_all_stats(self) -> dict[str, dict[str, Any]]:
-        """Get redemption statistics for all games in a single query batch.
-
-        Returns:
-            Dictionary keyed by game id, each value matching ``get_stats()``.
-        """
-        result: dict[str, dict[str, Any]] = {}
-        for gid in GAMES:
-            result[gid] = self.get_stats(game=gid)
-        return result
-
     # --- Sources CRUD ---
 
     def add_source(
@@ -1214,7 +1203,12 @@ class Storage:
     # --- Account cookies (per-account, encrypted) ---
 
     def _decrypt_maybe(self, value: str) -> dict[str, str]:
-        """Try Fernet decrypt, fallback to plain JSON for legacy rows."""
+        """Try Fernet decrypt, fallback to plain JSON for legacy rows.
+
+        Kept for backwards compatibility; new code should call
+        `load_account_cookies` which also flags the account's
+        cookie_state when plaintext is detected.
+        """
         if not value:
             return {}
         try:
@@ -1240,11 +1234,40 @@ class Storage:
         self.set_config(f"account_cookies_{account_name}", enc)
 
     def load_account_cookies(self, account_name: str) -> dict[str, str]:
-        """Load per-account cookies (handles legacy plain JSON)."""
+        """Load per-account cookies (handles legacy plain JSON).
+
+        When the stored value is plaintext JSON (legacy, pre-encryption)
+        rather than Fernet, the account's cookie_state is flagged
+        "expired" so the UI surfaces the unencrypted-session badge and the
+        user is prompted to re-login (which re-encrypts the cookies).
+        """
         val = self.get_config(f"account_cookies_{account_name}")
         if val is None:
             return {}
-        return self._decrypt_maybe(val)
+        # Try Fernet first. decrypt_cookies returns {} on failure (does not
+        # raise), so detect the "not actually encrypted" case explicitly:
+        # valid Fernet tokens start with "gAAAAA".
+        if val.startswith("gAAAAA"):
+            return self.decrypt_cookies(val)
+        # Legacy plaintext JSON — load it, but flag the account so the user
+        # re-logs in to re-encrypt.
+        try:
+            parsed = json.loads(val)
+        except Exception:
+            logger.warning(
+                "Account cookies for %s are not valid Fernet or JSON; returning empty",
+                account_name,
+            )
+            return {}
+        if not isinstance(parsed, dict):
+            return {}
+        logger.warning(
+            "Loaded PLAINTEXT cookies for %s; expected Fernet-encrypted data. "
+            "Flagging cookie_state='expired' so the user can re-login to re-encrypt.",
+            account_name,
+        )
+        self.set_account_cookie_state(account_name, "expired")
+        return parsed
 
     # --- Per-account cookie state ---
     # "ok" | "expired": surfaced in the Web UI so a stale session is visible

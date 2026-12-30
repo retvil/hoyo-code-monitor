@@ -498,6 +498,37 @@ class TestCookieEncryptionPlaceholders:
         result = storage.decrypt_cookies("not valid json")
         assert result == {}
 
+    def test_load_account_cookies_plaintext_flags_expired(
+        self, storage: Storage, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Legacy plaintext cookie rows mark the account's cookie_state='expired'."""
+        import json as _json
+
+        # Simulate a legacy plaintext value in the config table.
+        plaintext = _json.dumps({"ltuid": "1", "ltoken": "2"})
+        def _fake_get_config(key: str, *_args: object, **_kwargs: object) -> str | None:
+            return plaintext if key == "account_cookies_legacy_acct" else None
+
+        monkeypatch.setattr(storage, "get_config", _fake_get_config)
+        calls: list[str] = []
+
+        def _fake_set_state(name: str, state: str) -> None:
+            calls.append(f"{name}={state}")
+
+        monkeypatch.setattr(storage, "set_account_cookie_state", _fake_set_state)
+        loaded = storage.load_account_cookies("legacy_acct")
+        assert loaded == {"ltuid": "1", "ltoken": "2"}
+        assert calls == ["legacy_acct=expired"]
+
+    def test_load_account_cookies_encrypted_keeps_ok(
+        self, storage: Storage
+    ) -> None:
+        """Encrypted rows do not touch cookie_state (no expired flag)."""
+        storage.store_account_cookies("enc_acct", {"ltuid": "9", "ltoken": "8"})
+        loaded = storage.load_account_cookies("enc_acct")
+        assert loaded == {"ltuid": "9", "ltoken": "8"}
+        assert storage.get_account_cookie_state("enc_acct") == "ok"
+
 
 class TestContextManager:
     """Tests for the connection context manager."""
