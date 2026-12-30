@@ -506,6 +506,7 @@ class TestCookieEncryptionPlaceholders:
 
         # Simulate a legacy plaintext value in the config table.
         plaintext = _json.dumps({"ltuid": "1", "ltoken": "2"})
+
         def _fake_get_config(key: str, *_args: object, **_kwargs: object) -> str | None:
             return plaintext if key == "account_cookies_legacy_acct" else None
 
@@ -520,9 +521,7 @@ class TestCookieEncryptionPlaceholders:
         assert loaded == {"ltuid": "1", "ltoken": "2"}
         assert calls == ["legacy_acct=expired"]
 
-    def test_load_account_cookies_encrypted_keeps_ok(
-        self, storage: Storage
-    ) -> None:
+    def test_load_account_cookies_encrypted_keeps_ok(self, storage: Storage) -> None:
         """Encrypted rows do not touch cookie_state (no expired flag)."""
         storage.store_account_cookies("enc_acct", {"ltuid": "9", "ltoken": "8"})
         loaded = storage.load_account_cookies("enc_acct")

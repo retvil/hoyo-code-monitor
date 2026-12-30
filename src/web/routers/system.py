@@ -230,7 +230,9 @@ async def update_config(
             )
         base = app_data_dir_path.resolve()
         candidate = Path(value)
-        resolved = (base / candidate).resolve() if not candidate.is_absolute() else candidate.resolve()
+        resolved = (
+            (base / candidate).resolve() if not candidate.is_absolute() else candidate.resolve()
+        )
         try:
             resolved.relative_to(base)
         except ValueError:

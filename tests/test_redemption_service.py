@@ -4,6 +4,7 @@ Locks in the central claim -> log -> cookie-state write path that
 previously had no dedicated test (it was only exercised indirectly via
 the web routes and the scheduler).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -40,7 +41,11 @@ class FakeStorage:
         return dict(self._code_row)
 
     def update_code_redemption(
-        self, code: str, redeemed: bool, reward: str | None, game: str  # noqa: ARG002
+        self,
+        code: str,
+        redeemed: bool,
+        reward: str | None,
+        game: str,  # noqa: ARG002
     ) -> None:
         self.calls.append(f"update:{code}:{redeemed}:{reward}")
 
