@@ -1,16 +1,48 @@
-# HoYo Code Monitor
+# 🎮 HoYo Code Monitor
 
-[![Release](https://img.shields.io/github/v/release/retvil/hoyo-code-monitor?sort=date)](https://github.com/retvil/hoyo-code-monitor/releases) [![License MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![Platform Windows](https://img.shields.io/badge/platform-Windows-blue)](https://github.com/retvil/hoyo-code-monitor/releases)
+[![Release](https://img.shields.io/github/v/release/retvil/hoyo-code-monitor?sort=date)](https://github.com/retvil/hoyo-code-monitor/releases) [![License MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![App](https://img.shields.io/badge/app-windows-blue)](https://github.com/retvil/hoyo-code-monitor/releases/latest) [![Clients](https://img.shields.io/badge/clients-Tray%20%7C%20Web%20%7C%20CLI-purple)](README.md)
 
-**Never miss a HoYoverse promo code again — local monitoring and auto-redeem for 5 games, right on your PC.**
+**Local-first Windows monitor + auto-redeemer for HoYoverse promo codes — 5 games, 16 sources, encrypted cookies, web dashboard, no cloud, no telemetry.**
 
 **[🇬🇧 English](README.md)** | [🇷🇺 Русский](docs/README.ru.md) | [🇺🇦 Українська](docs/README.uk.md) | [🇰🇿 Қазақша](docs/README.kk.md) | [🇩🇪 Deutsch](docs/README.de.md) | [🇫🇷 Français](docs/README.fr.md) | [🇪🇸 Español](docs/README.es.md) | [🇯🇵 日本語](docs/README.ja.md) | [🇵🇱 Polski](docs/README.pl.md) | [🇹🇷 Türkçe](docs/README.tr.md) | [🇨🇳 中文](docs/README.zh.md) | [🇹🇼 繁體中文](docs/README.zh-TW.md)
 
-## What is this?
+## ✨ What it does
 
-HoYoverse games regularly release time-limited promo codes — and they expire fast. **HoYo Code Monitor** watches 16 code sources across 5 games (Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd, Tears of Themis) and redeems new codes to your accounts automatically. Everything runs locally on your PC: SQLite database, encrypted cookies, no telemetry, no cloud.
+- ⚡ **Scheduler + auto-redeem** — polls 16 public code sources, extracts new
+  codes (`[A-Z0-9]{8,14}`), and redeems them through the official HoYoLAB API
+  (opt-in, per account).
+- 🎯 **5 games** — Genshin Impact, Honkai: Star Rail, Zenless Zone Zero,
+  Honkai Impact 3rd, Tears of Themis (per-game sources, endpoints, check-ins).
+- 🔐 **Encrypted cookies** — Fernet (AES-128); the key lives in the OS keyring
+  or a local file, `config.toml` never holds secrets.
+- 📊 **Web dashboard** — local FastAPI + HTMX at `127.0.0.1:8000`, UI in 12
+  languages.
+- 🌙 **Auto cookie refresh** — when a session expires, re-capture headless
+  from the saved browser profile (opt-in toggle, per-account cooldown).
+- 🖥️ **Tray + autostart** — icon in the system tray, Windows login autostart
+  (on by default).
+- 🛡️ **Security-hardened** — SSRF / ReDoS / XSS / CSRF audit fixes in v1.6.0,
+  no telemetry, no cloud.
 
-### How it works
+## 🚀 How to Use
+
+```
+"Re-login account Nod33Eset"
+"Redeem all codes now"
+"Add the Fandom wiki source"
+"Run today's check-ins"
+```
+
+You will:
+1. Install (Inno Setup installer, or `pip install -e .` from source).
+2. Add an account (region: `os_usa` / `os_euro` / `os_asia` / `os_cht`).
+3. Capture cookies once (the browser opens, you log in, it's saved encrypted).
+4. Toggle auto-redeem / auto-check-in (opt-in, per account).
+5. Watch the dashboard — new codes and their redemption status update live.
+
+## 🔍 How it works
+
+HoYoverse games regularly release time-limited promo codes — and they expire fast. **HoYo Code Monitor** watches 16 code sources across 5 games and redeems new codes to your accounts automatically. Everything runs locally on your PC: SQLite database, encrypted cookies, no telemetry, no cloud.
 
 1. The scheduler polls enabled sources, extracts codes (`[A-Z0-9]{8,14}`), stores new ones.
 2. For each account with auto-redeem ON: `GET webExchangeCdkey` with the account's cookies, a configurable gap between redemptions (default 8 s).
