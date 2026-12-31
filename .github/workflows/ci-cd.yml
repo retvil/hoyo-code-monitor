@@ -9,6 +9,12 @@ on:
   release:
     types: [published]
 
+concurrency:
+  # Cancel superseded runs on the same ref so a burst of pushes does not
+  # queue N full pipelines in parallel.
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
   actions: read
@@ -19,9 +25,15 @@ env:
 jobs:
   lint-and-test:
     runs-on: windows-latest
+    outputs:
+      # Emit when the push changed no build-relevant files, so the heavy
+      # build/docker jobs can skip on docs-only changes (path filter).
+      no_code_change: ${{ steps.mark_no_code.outputs.no_code_change }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 2  # one extra commit so the diff base is available
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -32,8 +44,31 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          # runtime + dev in one shot; pyproject's [dev] extra already pulls
+          # every runtime dep, so the separate requirements.txt install is
+          # redundant (kept out of the critical path).
           pip install -e ".[dev]"
+
+      - name: Mark no-code-change (docs/changelog only)
+        id: mark_no_code
+        shell: powershell
+        run: |
+          $base = $env:GITHUB_BASE_REF
+          if ([string]::IsNullOrEmpty($base)) {
+            # push to main: diff against the previous commit.
+            $prev = git rev-parse HEAD^ 2>$null
+            if ($prev) { $changed = (git diff --name-only $prev HEAD) -join "`n" }
+            else { $changed = "" }
+          } else {
+            $changed = (git diff --name-only origin/$base...HEAD) -join "`n"
+          }
+          # Only these paths trigger the build/docker jobs.
+          $code_paths = $changed -split "`n" | Where-Object {
+            $_ -match '^(src/|tests/|pyproject\.toml|requirements\.txt|genshin-code-monitor\.spec|installer\.iss|\.github/workflows/)'
+          }
+          $no_change = -not $code_paths
+          "no_code_change=$no_change" >> $env:GITHUB_OUTPUT
+          Write-Host "code-change files: $(@{ 'yes' = ($code_paths.Count -gt 0); 'no' = ($code_paths.Count -eq 0) }.yes -eq $true)"
 
       - name: Run ruff
         run: ruff check src tests
@@ -59,7 +94,12 @@ jobs:
   build-windows:
     needs: lint-and-test
     runs-on: windows-latest
-    if: github.event_name == 'release' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    # Build only when code actually changed (not docs/changelog-only) OR on
+    # tag/release (where we always want the installer artifact).
+    if: >-
+      !needs.lint-and-test.outputs.no_code_change
+      || startsWith(github.ref, 'refs/tags/v')
+      || github.event_name == 'release'
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -73,12 +113,25 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
           pip install -e ".[dev]"
 
       - name: Build executable
         run: |
           pyinstaller genshin-code-monitor.spec --clean
+
+      - name: Download VC++ 2015-2022 Redistributable (x64)
+        # The Inno script bundles vc_redist.x64.exe so the C extensions in
+        # the PyInstaller bundle (cryptography, lxml, pydantic-core, PIL)
+        # link at first launch on clean systems. 17 MB, re-used if present.
+        shell: powershell
+        run: |
+          $url = "https://aka.ms/vs/17/release/vc_redist.x64.exe"
+          $out = Join-Path $env:GITHUB_WORKSPACE "vc_redist.x64.exe"
+          if (-not (Test-Path $out)) {
+            Write-Host "Downloading $url ..."
+            Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing
+          }
+          Write-Host ("vc_redist.x64.exe: {0:N2} MB" -f ((Get-Item $out).Length / 1MB))
 
       - name: Build Inno Setup installer
         shell: powershell
@@ -183,7 +236,11 @@ jobs:
     # "installation not allowed to Create organization package". The Windows
     # installer (the real artifact) is produced by the build job, so a Docker
     # image on a release is not required.
-    if: github.event_name != 'release' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    # Also skip on docs/changelog-only changes (see lint-and-test output).
+    if: >-
+      github.event_name != 'release'
+      && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+      && (!needs.lint-and-test.outputs.no_code_change || startsWith(github.ref, 'refs/tags/v'))
     steps:
       - name: Checkout code
         uses: actions/checkout@v5

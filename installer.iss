@@ -70,6 +70,12 @@ Source: "dist\hoyo-code-monitor\*"; DestDir: "{app}"; Flags: ignoreversion recur
 Source: "assets\icon.ico"; DestDir: "{app}\assets"; Flags: ignoreversion
 ; Runtime data directory so the app has somewhere to write.
 Source: "config.toml"; DestDir: "{app}\data"; Flags: ignoreversion
+; Visual C++ 2015-2022 Redistributable (x64). The PyInstaller bundle ships
+; C extensions (cryptography/_rust, lxml/etree, pydantic-core, PIL) that link
+; against the MSVC runtime; on a clean Windows without the Redist the exe
+; fails to start. CI downloads vc_redist.x64.exe next to this script before
+; compiling; when absent (local dev build) Inno will warn but not fail.
+Source: "vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall ignoreversion skipifsourcedoesntexist
 
 [Dirs]
 Name: "{app}\data"
@@ -96,6 +102,12 @@ Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\{#MyAppN
 Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\{#MyAppName}"; ValueType: string; ValueName: "URLInfoAbout"; ValueData: "{#MyAppURL}"
 
 [Run]
+; Install the VC++ 2015-2022 x64 Redistributable quietly before the app
+; files are touched, so the C extensions (cryptography, lxml, pydantic-core)
+; can link at first launch. checkfilestodoupdate lets Inno skip the copy
+; step if the Redist binary is missing (e.g. local dev build without the
+; download) - the install still proceeds.
+Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/quiet /norestart"; StatusMsg: "Installing Visual C++ runtime..."; Flags: waituntilterminated skipifsrcdoesntexist
 ; Offer to launch the app after install (mirrors NSIS MUI_FINISHPAGE_RUN).
 Filename: "{app}\{#MyAppExeName}"; Parameters: "tray"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
