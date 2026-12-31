@@ -66,9 +66,14 @@ jobs:
           $code_paths = $changed -split "`n" | Where-Object {
             $_ -match '^(src/|tests/|pyproject\.toml|requirements\.txt|genshin-code-monitor\.spec|installer\.iss|\.github/workflows/)'
           }
+          # GitHub expression booleans are lowercase "true"/"false".
+          # PowerShell's -not yields $true/$false objects which stringify to
+          # "True"/"False" - a non-empty string, which the expression engine
+          # treats as truthy, so it MUST be normalized to lowercase.
           $no_change = -not $code_paths
-          "no_code_change=$no_change" >> $env:GITHUB_OUTPUT
-          Write-Host "code-change files: $(@{ 'yes' = ($code_paths.Count -gt 0); 'no' = ($code_paths.Count -eq 0) }.yes -eq $true)"
+          $out = if ($no_change) { "true" } else { "false" }
+          "no_code_change=$out" >> $env:GITHUB_OUTPUT
+          Write-Host "no_code_change=$out (matched code files: $(if ($code_paths) { $code_paths -join ', ' } else { 'none' }))"
 
       - name: Run ruff
         run: ruff check src tests
