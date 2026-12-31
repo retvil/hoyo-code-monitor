@@ -27,3 +27,6 @@ aioresponses>=0.7.0
 ruff==0.17.4
 mypy>=1.8.0
 types-toml>=0.10.0
+httpx>=0.26.0
+python-multipart>=0.0.9
+toml>=0.10.2

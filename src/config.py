@@ -30,6 +30,11 @@ try:
 except ImportError:
     tomli_w = None  # type: ignore[assignment]
 
+try:
+    import toml as _toml_legacy  # type: ignore[import-not-found]
+except ImportError:
+    _toml_legacy = None  # type: ignore[assignment]
+
 
 def _default(fn_name: str) -> str:
     """Lazy default from src.paths (keeps import graph acyclic)."""
@@ -107,16 +112,26 @@ class ConfigManager:
                     self._settings = Settings.from_dict({**self.DEFAULTS.to_dict(), **raw})
                 except Exception as exc:
                     logger.warning(
-                        "Primary config parse failed (%s: %s); falling back to defaults.",
+                        "Primary config parse failed (%s: %s); trying legacy parser",
                         type(exc).__name__,
                         exc,
                     )
-                    logger.exception(
-                        "Config file %s is corrupt or unreadable; "
-                        "falling back to defaults. Fix or delete the file to restore settings.",
-                        self.config_path,
-                    )
-                    self._settings = Settings()
+                    legacy_loaded = False
+                    if _toml_legacy is not None:
+                        try:
+                            raw = _toml_legacy.load(str(self.config_path))
+                            raw = self._migrate(raw)
+                            self._settings = Settings.from_dict({**self.DEFAULTS.to_dict(), **raw})
+                            legacy_loaded = True
+                        except Exception:
+                            legacy_loaded = False
+                    if not legacy_loaded:
+                        logger.exception(
+                            "Config file %s is corrupt or unreadable; "
+                            "falling back to defaults. Fix or delete the file to restore settings.",
+                            self.config_path,
+                        )
+                        self._settings = Settings()
             else:
                 self._settings = Settings()
                 self.save()
@@ -141,6 +156,9 @@ class ConfigManager:
             if tomli_w:
                 with self.config_path.open("wb") as f:
                     tomli_w.dump(data, f)
+            elif _toml_legacy:
+                with self.config_path.open("w", encoding="utf-8") as f:
+                    _toml_legacy.dump(data, f)
             else:
                 with self.config_path.open("w", encoding="utf-8") as f:
                     for k, v in data.items():
