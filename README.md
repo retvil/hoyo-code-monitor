@@ -1,5 +1,10 @@
 # 🎮 HoYo Code Monitor
 
+> **Packaging:** this repo ships the PyInstaller build. There is also a
+> [Nuitka packaging fork](https://github.com/retvil/hoyo-code-monitor-nuitka)
+> (native-compiled folder build, smaller startup). Same app, different
+> packaging — pick the one you need.
+
 [![Release](https://img.shields.io/github/v/release/retvil/hoyo-code-monitor?sort=date)](https://github.com/retvil/hoyo-code-monitor/releases) [![License MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![App](https://img.shields.io/badge/app-windows-blue)](https://github.com/retvil/hoyo-code-monitor/releases/latest) [![Clients](https://img.shields.io/badge/clients-Tray%20%7C%20Web%20%7C%20CLI-purple)](README.md)
 
 **Local-first Windows monitor + auto-redeemer for HoYoverse promo codes — 5 games, 16 sources, encrypted cookies, web dashboard, no cloud, no telemetry.**
